@@ -1,6 +1,6 @@
 MAPPERS := nrom unrom mmc1 mmc3 axrom m30
-ASFLAGS := --remove-dead -t nes -I asminc
-CFLAGS := -Oirs -t nes -I include
+ASFLAGS := -g --remove-dead -t nes -I asminc
+CFLAGS := -g -Oirs -t nes -I include
 
 SHARED_S := $(sort $(wildcard src/region_*.s)) $(sort $(filter-out src/region_%,$(wildcard src/*.s)))
 SHARED_C := $(sort $(wildcard src/*.c))
