@@ -1,0 +1,12 @@
+{
+  "build": {
+    "includeRoots": [
+      "."
+    ]
+  },
+  "buildWith": {
+    "kind": "make",
+    "file": "Makefile",
+    "target": "all"
+  }
+}
