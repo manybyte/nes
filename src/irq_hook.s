@@ -1,6 +1,7 @@
 NES_LIBRARY = 1
 .include "hook.inc"
 .include "nes/irq.inc"
+.forceimport bank__restore
 .export irq__hook, irq__hook_call
 
 .segment "BSS"

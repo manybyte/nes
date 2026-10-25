@@ -2,6 +2,7 @@ NES_LIBRARY = 1
 .include "hook.inc"
 .include "nes/nmi.inc"
 .importzp nmi__ready
+.forceimport bank__restore
 .export nmi__hook, nmi__hook_call
 
 .segment "BSS"

@@ -1,0 +1,3 @@
+.import NES_MIRRORING
+
+HEADER_MIRROR = ((NES_MIRRORING & 2) << 1) | ((NES_MIRRORING & 3) = 0)

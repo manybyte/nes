@@ -8,5 +8,11 @@
     "kind": "make",
     "file": "Makefile",
     "target": "all"
+  },
+  "library": {
+    "headers": [
+      "include",
+      "asminc"
+    ]
   }
 }

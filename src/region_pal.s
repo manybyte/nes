@@ -1,5 +1,5 @@
 NES_LIBRARY = 1
-.include "apu_notes.inc"
+.include "notes.inc"
 .import notes__pal_lo, notes__pal_hi
 
 .export notes__period

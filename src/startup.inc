@@ -14,6 +14,30 @@ OAM_PAGE   = $0200
 OAM_ADDR   = $2003
 OAM_DMA    = $4014
 
+NES2_ID          = $08
+CHR_RAM_8K_SHIFT = 7
+
+.macro cartridge_header pbattery, psubmapper
+.import NES_MAPPER, NES_PRG_BANKS, NES_CHR_BANKS, NES_MIRRORING, NES_WRAM_SHIFT
+.export sys__header
+.segment "HEADER"
+sys__header:
+    .byte "NES", $1A
+    .byte <NES_PRG_BANKS
+    .byte <NES_CHR_BANKS
+    .byte <(((NES_MAPPER & $0F) << 4) | (NES_MIRRORING & 1) | ((NES_MIRRORING & 2) << 2) | ((pbattery) << 1))
+    .byte <((NES_MAPPER & $F0) | NES2_ID)
+    .byte <(((NES_MAPPER >> 8) & $0F) | ((psubmapper) << 4))
+    .byte 0
+    .byte <(NES_WRAM_SHIFT * (1 + 15 * (pbattery)))
+    .byte <((NES_CHR_BANKS = 0) * CHR_RAM_8K_SHIFT)
+.endmacro
+
+.macro cartridge_header_saves
+.import __NES_BATTERY__, __NES_BATTERY_COUNT__, __NES_BATTERY_TABLE__, NES_SUBMAPPER
+    cartridge_header __NES_BATTERY__ | (__NES_BATTERY_COUNT__ <> 0) | (0 * <__NES_BATTERY_TABLE__), NES_SUBMAPPER
+.endmacro
+
 .segment "STARTUP_CORE_1"
 startup__core_1:
     lda #0
