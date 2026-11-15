@@ -127,8 +127,7 @@ upload:
     lda ppu__ctrl_shadow
     and #<~PPU_CTRL_INC32
     sta PPU_CTRL
-    bit PPU_STATUS
-    lda #>PALETTE_ADDR
+    lda #>PALETTE_ADDR          ; the latch is clear: NMI_CORE_2 reset it, the vbuf flush writes $2006 in pairs
     sta PPU_ADDR
     lda #<PALETTE_ADDR
     sta PPU_ADDR

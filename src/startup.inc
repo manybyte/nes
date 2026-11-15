@@ -15,10 +15,9 @@ OAM_ADDR   = $2003
 OAM_DMA    = $4014
 
 NES2_ID          = $08
-CHR_RAM_8K_SHIFT = 7
 
 .macro cartridge_header pbattery, psubmapper
-.import NES_MAPPER, NES_PRG_BANKS, NES_CHR_BANKS, NES_MIRRORING, NES_WRAM_SHIFT
+.import NES_MAPPER, NES_PRG_BANKS, NES_CHR_BANKS, NES_MIRRORING, NES_WRAM_SHIFT, NES_CHR_RAM_SHIFT
 .export sys__header
 .segment "HEADER"
 sys__header:
@@ -30,7 +29,7 @@ sys__header:
     .byte <(((NES_MAPPER >> 8) & $0F) | ((psubmapper) << 4))
     .byte 0
     .byte <(NES_WRAM_SHIFT * (1 + 15 * (pbattery)))
-    .byte <((NES_CHR_BANKS = 0) * CHR_RAM_8K_SHIFT)
+    .byte <((NES_CHR_BANKS = 0) * NES_CHR_RAM_SHIFT)
 .endmacro
 
 .macro cartridge_header_saves

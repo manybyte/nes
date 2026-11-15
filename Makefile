@@ -1,4 +1,4 @@
-MAPPERS := nrom unrom mmc1 mmc3 axrom m30
+MAPPERS := nrom unrom mmc1 mmc3 axrom m30 a53
 ASFLAGS := -g -t nes -I asminc
 CFLAGS := -g -Oirs -t nes -I include
 

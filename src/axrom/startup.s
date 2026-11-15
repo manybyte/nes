@@ -1,7 +1,7 @@
 .include "../startup.inc"
 .include "nes/bank.inc"
 .import nmi__entry, irq__entry, NES_SUBMAPPER, __NES_BATTERY__
-.import bank__saved, bank__scratch, bank__int
+.import bank__saved, bank__scratch
 .importzp ptr4, tmp4
 .export _bank_prg, _bank_prg_get, _bank_far, bank__farjmp, bank__conflict
 
@@ -9,18 +9,57 @@ AXROM_BANKS = 8
 FRAME_NMI   = 0
 FRAME_IRQ   = 1
 
-; The whole 32 KB window switches, so the vectors, the register writes and
-; every call that maps a bank must sit at the same address in all eight
-; banks: one macro, expanded once per bank into STUB0-STUB7, with labels
-; only in bank 0's expansion. The library build compares every bank's
-; $FF00-$FFFF against bank 0's.
+; The whole 32 KB window switches, so the register writes and every call
+; that maps a bank must sit at the same address in all eight banks: one
+; macro, expanded once per bank into STUB0-STUB7, with labels only in bank
+; 0's expansion. The library build compares every bank's $FF00-$FFF9
+; against bank 0's.
 ;
-; Interrupt entry saves the caller's register (bank bits 0-2, screen bit 4)
-; in bank__saved, maps bank 0 keeping the screen, and plants a fake interrupt
-; frame that points the shared core's rti at stub_int_exit; the exit maps the
-; saved bank back and returns through the original frame.
+; Bank 0's NMI and IRQ vectors go straight to the shared core: code running
+; there already has bank 0 mapped, and nmi_wait runs there, so a frame's
+; vblank work pays nothing for the stub. The other banks' vectors enter
+; through it: the entry saves the caller's register (bank bits 0-2, screen
+; bit 4) in its own bank__saved slot, maps bank 0 keeping the screen, and
+; plants a fake interrupt frame that points the shared core's rti at the
+; exit; the exit maps the saved bank back and returns through the original
+; frame. NMI and IRQ keep separate slots, since an NMI can land in the IRQ's
+; entry or exit.
+.macro axrom_int pframe, pentry, pexit
+.local screen1, frame
+    pha
+    lda bank__reg
+    sta bank__saved+pframe
+    and #$10
+    bne screen1
+    sta bank__conflict          ; bank 0, screen 0
+    beq frame
+screen1:
+    sta bank__conflict_hi       ; bank 0, screen 1
+frame:
+    lda #>pexit
+    pha
+    lda #<pexit
+    pha
+    php                         ; P slot of the fake frame: I is set, as on interrupt entry
+    jmp pentry
+.endmacro
+
+.macro axrom_int_exit pframe
+    stx bank__scratch+pframe
+    lda bank__saved+pframe
+    eor bank__reg
+    and #$07
+    eor bank__reg               ; saved bank, current screen
+    sta bank__reg
+    tax
+    sta a:bank__conflict,x      ; map the interrupted code's bank back
+    ldx bank__scratch+pframe
+    pla
+    rti
+.endmacro
+
 .macro axrom_stub plabels
-.local enter, to_irq, switch, misuse
+.local switch, misuse
 .if plabels
 stub_reset:
 .endif
@@ -35,58 +74,19 @@ stub_reset:
 .if plabels
 stub_nmi:
 .endif
-    pha
-    lda #FRAME_NMI
-    beq enter
+    axrom_int FRAME_NMI, nmi__entry, stub_nmi_exit
 .if plabels
 stub_irq:
 .endif
-    pha
-    lda #FRAME_IRQ
-enter:
-    sty bank__scratch+1
-    stx bank__scratch+2
-    sta bank__int
-    tay
-    lda bank__reg
-    sta bank__saved,y
-    and #$10
-    sta bank__reg
-    tax
-    sta a:bank__conflict,x        ; map bank 0, screen kept
-    pla
-    sta bank__scratch             ; the interrupted code's A
-    lda #>stub_int_exit
-    pha
-    lda #<stub_int_exit
-    pha
-    php                           ; P slot of the fake frame: I is set, as on interrupt entry
-    ldx bank__scratch+2
-    ldy bank__scratch+1
-    lda bank__int
-    bne to_irq
-    lda bank__scratch
-    jmp nmi__entry
-to_irq:
-    lda bank__scratch
-    jmp irq__entry
-
+    axrom_int FRAME_IRQ, irq__entry, stub_irq_exit
 .if plabels
-stub_int_exit:
+stub_nmi_exit:
 .endif
-    sta bank__scratch
-    stx bank__scratch+3
-    ldx bank__int
-    lda bank__saved,x
-    eor bank__reg
-    and #$07
-    eor bank__reg               ; saved bank, current screen
-    sta bank__reg
-    tax
-    sta a:bank__conflict,x        ; map the interrupted code's bank back
-    lda bank__scratch
-    ldx bank__scratch+3
-    rti
+    axrom_int_exit FRAME_NMI
+.if plabels
+stub_irq_exit:
+.endif
+    axrom_int_exit FRAME_IRQ
 
 .if plabels
 _bank_prg:
@@ -186,7 +186,11 @@ bank__farjmp:
 .segment .sprintf("STUB%d", bank)
     axrom_stub (bank = 0)
 .segment .sprintf("VECTORS%d", bank)
+.if bank = 0
+    .addr nmi__entry, stub_reset, irq__entry
+.else
     .addr stub_nmi, stub_reset, stub_irq
+.endif
 .endrepeat
 
     cartridge_header __NES_BATTERY__, NES_SUBMAPPER
