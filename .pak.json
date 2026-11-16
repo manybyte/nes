@@ -1,0 +1,67 @@
+{
+  "pak": 1,
+  "name": "@manybyte/libnes",
+  "version": "0.1.0",
+  "description": "NES library for ca65 and cc65 programs built with retro65.",
+  "tags": [
+    "lib",
+    "nes",
+    "6502",
+    "ca65",
+    "cc65",
+    "retro65"
+  ],
+  "files": [
+    {
+      "path": "asminc",
+      "kind": "include"
+    },
+    "include"
+  ],
+  "profiles": {
+    "nrom": [
+      "lib/libnes-nrom.lib",
+      "cfg/libnes-nrom.cfg"
+    ],
+    "unrom": [
+      "lib/libnes-unrom.lib",
+      "cfg/libnes-unrom.cfg"
+    ],
+    "unrom-256k": [
+      "lib/libnes-unrom.lib",
+      "cfg/libnes-unrom-256k.cfg"
+    ],
+    "unrom-nc": [
+      "lib/libnes-unrom.lib",
+      "cfg/libnes-unrom-nc.cfg"
+    ],
+    "mmc1": [
+      "lib/libnes-mmc1.lib",
+      "cfg/libnes-mmc1.cfg"
+    ],
+    "mmc1-512k": [
+      "lib/libnes-mmc1.lib",
+      "cfg/libnes-mmc1-512k.cfg"
+    ],
+    "mmc3": [
+      "lib/libnes-mmc3.lib",
+      "cfg/libnes-mmc3.cfg"
+    ],
+    "mmc3-512k": [
+      "lib/libnes-mmc3.lib",
+      "cfg/libnes-mmc3-512k.cfg"
+    ],
+    "axrom": [
+      "lib/libnes-axrom.lib",
+      "cfg/libnes-axrom.cfg"
+    ],
+    "m30": [
+      "lib/libnes-m30.lib",
+      "cfg/libnes-m30.cfg"
+    ],
+    "a53": [
+      "lib/libnes-a53.lib",
+      "cfg/libnes-a53.cfg"
+    ]
+  }
+}
