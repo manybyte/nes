@@ -7,6 +7,10 @@ NES_VRAM_INC = 1
 .global _vram_put
 .global _vram_fill
 .global _vram_write
+; Rendering off, exclusive PPU access, select +1/+32 and address first.
+; Zero length does nothing. read primes once for pattern/nametable reads.
+; read_raw reads exactly len bytes (palette readback, mask with $3F).
+.global _vram_read_raw
 .global _vram_read
 .global _vram_inc
 .global _vram_unrle
@@ -37,6 +41,14 @@ NES_VRAM_INC = 1
     jsr pushax
     nes__ldax plen
     jsr _vram_write
+.endmacro
+
+.macro vram_read_raw pdst, plen
+    .import pushax
+    nes__ldax pdst
+    jsr pushax
+    nes__ldax plen
+    jsr _vram_read_raw
 .endmacro
 
 .macro vram_read pdst, plen

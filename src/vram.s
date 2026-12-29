@@ -53,7 +53,15 @@ done:
     jmp incsp1
 .endproc
 
-.proc _vram_read
+_vram_read:
+    cpx #0
+    bne prime
+    cmp #0
+    bne prime
+    jmp incsp2
+prime:
+    bit PPU_DATA                ; prime the buffer without changing A
+.proc _vram_read_raw
     sta tmp1
     ldy #1
     lda (c_sp),y
@@ -61,7 +69,6 @@ done:
     dey
     lda (c_sp),y
     sta ptr1
-    lda PPU_DATA
     cpx #0
     beq remainder
 page:

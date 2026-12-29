@@ -13,6 +13,11 @@ void __fastcall__ bank_prg(uint8 bank);
 uint8 __fastcall__ bank_prg_get(void);
 void __fastcall__ bank_data(uint8 bank);
 uint8 __fastcall__ bank_data_get(void);
+/* Mainline only. Push/pop operate on the data window (PRG alias
+   except on MMC3). Full, empty or out-of-range operations are ignored.
+   Guard a push and its matching pop together with bank_can_push(bank).
+   Caller must still be outside the affected PRG window. */
+bool __fastcall__ bank_can_push(uint8 bank);
 void __fastcall__ bank_push(uint8 bank);
 void __fastcall__ bank_pop(void);
 void __fastcall__ bank_chr(uint8 bank);
@@ -26,11 +31,12 @@ void __fastcall__ bank_call(uint8 bank, void (*fn)(void));
    every call to it by name then maps its bank and maps the caller's bank back. */
 void bank_far(void);
 
+/* Legacy raw latch on UNROM, MMC1, AxROM and mapper 30 only.
+   Use bank_prg_get() for portable code. */
 extern uint8 bank_shadow;
 #pragma zpsym ("bank_shadow")
 
-/* Maps a constant bank by a store to its own operand byte, so the written value matches the ROM byte under it.
-   No table and no misuse check: use it only from code in the fixed bank. */
-#define BANK_PRG_FIXED(n) __asm__("lda #%b\n\tsta *-1\n\tsta %v", (n), bank_shadow)
+/* Same calling restrictions as bank_prg, including AxROM's RAM/stub rule. */
+#define BANK_PRG_FIXED(n) bank_prg((n))
 
 #endif

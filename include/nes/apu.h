@@ -92,7 +92,7 @@ void __fastcall__ apu_tri_hold(uint16 period);
 void __fastcall__ apu_tri_timed(uint16 period, uint8 len);
 void __fastcall__ apu_noise_hold(uint8 period, uint8 vol);
 void __fastcall__ apu_noise_fade(uint8 period, uint8 decay, uint8 len);
-/* a sample lives in the DPCM segment ($C000-$FFFF), each aligned to 64 bytes (.align 64), length 16n+1 bytes (1..4081) */
+/* Except on AxROM (no fixed bank), a sample lives in the DPCM segment ($C000-$FFFF), each aligned to 64 bytes (.align 64), length 16n+1 bytes (1..4081) */
 void __fastcall__ apu_dmc_play(const void *sample, uint16 length, uint8 ctrl);
 void __fastcall__ apu_dmc_level(uint8 value);
 void __fastcall__ apu_stop(uint8 channel);

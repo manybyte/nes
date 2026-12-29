@@ -14,3 +14,4 @@ sys__reset:
     .addr nmi__entry, sys__reset, irq__entry
 
     cartridge_header __NES_BATTERY__, 0
+    board_layout 0, .bank(sys__reset) + 1, 0, BOARD_DPCM

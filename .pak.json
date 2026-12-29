@@ -16,12 +16,22 @@
       "path": "asminc",
       "kind": "include"
     },
-    "include"
+    "include",
+    "README.md",
+    "tools/finalize.py"
   ],
   "profiles": {
     "nrom": [
       "lib/libnes-nrom.lib",
       "cfg/libnes-nrom.cfg"
+    ],
+    "nrom-128": [
+      "lib/libnes-nrom.lib",
+      "cfg/libnes-nrom-128.cfg"
+    ],
+    "cnrom": [
+      "lib/libnes-cnrom.lib",
+      "cfg/libnes-cnrom.cfg"
     ],
     "unrom": [
       "lib/libnes-unrom.lib",

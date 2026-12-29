@@ -1,6 +1,6 @@
 NES_LIBRARY = 1
 .include "nes/oam.inc"
-.importzp c_sp, ptr1, tmp1, tmp2, oam__cursor
+.importzp c_sp, ptr1, tmp1, tmp2, oam__cursor, oam__full
 .import incsp2
 .forceimport oam__nmi_dma
 
@@ -9,6 +9,8 @@ END_TAG = $80
 
 .segment "CODE"
 _oam_meta_spr:
+    ldy oam__full
+    bne exit
     sta ptr1
     stx ptr1+1
     ldy #ARG_X
@@ -41,9 +43,14 @@ loop:
     inx
     inx
     inx
+    bne :+
+    inc oam__full          ; stop before Y can wrap back to the first entry
+    bne done
+:
     lda (ptr1),y
     cmp #END_TAG
     bne loop
 done:
     stx oam__cursor
+exit:
     jmp incsp2

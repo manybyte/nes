@@ -1,6 +1,6 @@
 NES_LIBRARY = 1
 .include "nes/oam.inc"
-.importzp oam__cursor
+.importzp oam__cursor, oam__full
 .forceimport oam__nmi_dma
 
 .segment "ZEROPAGE"
@@ -10,6 +10,8 @@ _oam_spr_tile: .res 1
 
 .segment "CODE"
 .proc _oam_spr_fast
+    ldx oam__full
+    bne done
     ldx oam__cursor
     sta OAM_BUF+2,x
     lda _oam_spr_tile
@@ -22,5 +24,8 @@ _oam_spr_tile: .res 1
     clc
     adc #4
     sta oam__cursor
+    bne done
+    inc oam__full
+done:
     rts
 .endproc

@@ -8,7 +8,7 @@ MMC1_CHR0    = $A000
 MMC1_CHR1    = $C000
 MMC1_PRG     = $E000
 MMC1_RESET   = $80
-MMC1_DEFAULT = $1E
+.include "control.inc"
 WRAM_OFF     = $10
 BOARD_BITS   = $1E
 HALF         = $10
@@ -93,7 +93,7 @@ plabel:
 
 .segment "STARTUP_MAP"
 bank__init:
-    lda #MMC1_DEFAULT
+    lda #<MMC1_DEFAULT
     sta mmc1__ctrl
     lda #WRAM_OFF
     sta mmc1__wram

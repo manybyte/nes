@@ -1,4 +1,4 @@
-MAPPERS := nrom unrom mmc1 mmc3 axrom m30 a53
+MAPPERS := nrom cnrom unrom mmc1 mmc3 axrom m30 a53
 ASFLAGS := -g -t nes -I asminc
 CFLAGS := -g -Oirs -t nes -I include
 
@@ -22,16 +22,39 @@ endef
 
 $(foreach m,$(MAPPERS),$(eval $(call MAPPER_LIB,$(m))))
 
-build/obj/%.o: src/%.s
+build/obj/%.o: src/%.s Makefile
 	@mkdir -p $(dir $@)
-	ca65 $(ASFLAGS) -I $(dir $<) -o $@ $<
+	ca65 $(ASFLAGS) --create-dep $@.d -I $(dir $<) -o $@ $<
 
-build/obj/%.s: src/%.c
+build/obj/%.s: src/%.c Makefile
 	@mkdir -p $(dir $@)
-	cc65 $(CFLAGS) -o $@ $<
+	cc65 $(CFLAGS) --create-dep $@.d --dep-target $(@:.s=.o) -o $@ $<
 
-build/obj/%.o: build/obj/%.s
-	ca65 $(ASFLAGS) -I $(dir $(patsubst build/obj/%,src/%,$<)) -o $@ $<
+build/obj/%.o: build/obj/%.s Makefile
+	ca65 $(ASFLAGS) --create-dep $@.d -I $(dir $(patsubst build/obj/%,src/%,$<)) -o $@ $<
+
+-include $(wildcard build/obj/*.d build/obj/*/*.d)
 
 clean:
 	rm -rf build $(LIBS)
+
+# ld65 emits an intermediate image. Only publish the finalized cartridge.
+PROFILE ?= nrom
+ROM ?= build/$(PROFILE).nes
+NES_LIB ?= nes.lib
+MAPPER = $(firstword $(subst -, ,$(PROFILE)))
+
+.PHONY: rom
+rom: lib/libnes-$(MAPPER).lib $(OBJECTS)
+	@test -n "$(OBJECTS)" || { echo 'Set OBJECTS to the game object files'; exit 1; }
+	@mkdir -p build
+	ld65 --remove-dead $(LDFLAGS) -C cfg/libnes-$(PROFILE).cfg -o build/$(PROFILE).linked $(OBJECTS) $< "$(NES_LIB)"
+	python3 tools/finalize.py build/$(PROFILE).linked "$(ROM)"
+
+.PHONY: check
+check: all
+	sh tests/check.sh "$(NES_LIB)"
+
+.PHONY: check-runtime
+check-runtime: check
+	python3 tests/run_fceux.py build/check

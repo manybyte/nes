@@ -14,6 +14,8 @@ BANK_STACK_DEPTH = 8
 .global _bank_prg_get
 .global _bank_data
 .global _bank_data_get
+; Mainline data scopes only. Guard push and matching pop with _bank_can_push.
+.global _bank_can_push
 .global _bank_push
 .global _bank_pop
 .global _bank_chr
@@ -50,8 +52,7 @@ BANK_STACK_DEPTH = 8
 
 .macro bank_prg_fixed pbank
     lda #pbank
-    sta *-1
-    sta bank__reg
+    jsr _bank_prg               ; mapper protocol and clobbers of _bank_prg
 .endmacro
 
 .endif

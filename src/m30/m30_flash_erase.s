@@ -69,11 +69,16 @@ _m30_flash_erase:
     stx ptr1+1
     jsr popa
     sta tmp1
+    flash_target
     lda #<routine
     sta ptr4
     lda #>routine
     sta ptr4+1
     ldy #routine_end - routine
     jmp m30__run
+invalid:
+    lda #0
+    tax
+    rts
 
 .assert routine_end - routine <= RAM_ROUTINE_MAX, lderror, "m30 flash routine over the RAM buffer"

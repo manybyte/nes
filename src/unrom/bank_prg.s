@@ -1,3 +1,4 @@
+.import NES_PRG_BANKS
 .importzp bank__reg
 .import bank__conflict, bank__misuse
 .forceimport bank__restore
@@ -5,6 +6,10 @@
 
 .segment "CODE"
 _bank_prg:
+    cmp #<NES_PRG_BANKS
+    bcc :+
+    rts
+:
     tsx
     pha
     lda $0102,x

@@ -18,3 +18,4 @@ sys__reset:
     .addr nmi__entry, sys__reset, irq__entry
 
     cartridge_header_saves
+    board_layout 4, (.bank(sys__reset) / 2) + 1, 8, BOARD_DPCM | BOARD_DATA_WINDOW | BOARD_IRQ | (BOARD_MIRROR * (NES_MIRRORING < 2)) | (BOARD_CHR_SWITCH * (NES_CHR_BANKS > 1))

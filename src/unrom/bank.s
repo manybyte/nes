@@ -8,4 +8,6 @@ _bank_shadow = bank__reg
 
 .segment "STARTUP_MAP"
 bank__init:
-    bank_prg_fixed 0
+    lda #0
+    sta *-1                     ; ROM operand is zero, interrupts still disabled
+    sta bank__reg

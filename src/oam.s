@@ -3,11 +3,12 @@ NES_LIBRARY = 1
 .include "nes/ppu.inc"
 .importzp c_sp, ptr1, tmp1, ppu__ctrl_shadow
 .import incsp3
-.exportzp oam__cursor
+.exportzp oam__cursor, oam__full
 .export oam__nmi_dma
 
 .segment "ZEROPAGE"
 oam__cursor: .res 1
+oam__full:   .res 1
 
 OAM_ADDR    = $2003
 OAM_DMA     = $4014
@@ -27,6 +28,7 @@ oam__nmi_dma:
     lda #HIDDEN_Y
     ldx #0
     stx oam__cursor
+    stx oam__full
 .endproc
 
 oam__hide_from:
@@ -40,6 +42,8 @@ oam__hide_from:
     ARG_Y    = 1
     ARG_X    = 2
 
+    ldx oam__full
+    bne done
     ldx oam__cursor
     sta OAM_BUF+2,x
     ldy #ARG_TILE
@@ -55,12 +59,17 @@ oam__hide_from:
     clc
     adc #4
     sta oam__cursor
+    bne done
+    inc oam__full
+done:
     jmp incsp3
 .endproc
 
 .proc _oam_set
     ENTRY_MASK = $FC
 
+    ldx #0
+    stx oam__full
     and #ENTRY_MASK
     sta oam__cursor
     rts
@@ -83,7 +92,17 @@ store:
     rts
 .endproc
 
+.proc _oam_full
+    lda oam__full
+    ldx #0
+    rts
+.endproc
+
 .proc _oam_hide_rest
+    lda oam__full
+    beq :+
+    rts
+:
     lda oam__cursor
     lsr a
     lsr a

@@ -8,4 +8,6 @@ _bank_shadow = bank__reg
 
 .segment "STARTUP_MAP"
 bank__init:
-    bank_prg_fixed 0        ; bank 0, CHR bank 0, low screen
+    lda #0
+    sta *-1                 ; zero operand, interrupts still disabled
+    sta bank__reg        ; bank 0, CHR bank 0, low screen

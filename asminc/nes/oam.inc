@@ -8,6 +8,8 @@ OAM_FLIP_H = $40
 OAM_FLIP_V = $80
 OAM_BEHIND = $20
 
+; Full after 64 entries until clear/set. get returns the wrapped byte offset.
+.global _oam_full
 .global _oam_clear
 .global _oam_spr
 .global _oam_meta_spr

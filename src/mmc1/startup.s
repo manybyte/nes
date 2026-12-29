@@ -32,3 +32,4 @@ sys__reset:
 .endrepeat
 
     cartridge_header_saves
+    board_layout 1, .bank(sys__reset) + 1, 16, BOARD_DPCM | BOARD_MIRROR | (BOARD_CHR_SWITCH * (NES_CHR_BANKS > 1))

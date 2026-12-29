@@ -194,3 +194,4 @@ bank__farjmp:
 .endrepeat
 
     cartridge_header __NES_BATTERY__, NES_SUBMAPPER
+    board_layout 7, AXROM_BANKS * 2, 32, BOARD_MIRROR

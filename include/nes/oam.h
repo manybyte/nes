@@ -9,6 +9,11 @@ typedef struct { uint8 y, tile, attr, x; } oam_entry;
 #define OAM_FLIP_V 0x80
 #define OAM_BEHIND 0x20
 
+/* Cursor is a byte offset. It wraps at 64 sprites, then appends and
+   hide_rest are ignored until clear or set. set(4) reserves sprite 0.
+   Metasprites use dx,dy,tile,attr records and a final dx=$80. Coordinates
+   wrap modulo 256 without clipping. Excess records are dropped. */
+bool __fastcall__ oam_full(void);
 void __fastcall__ oam_clear(void);
 void __fastcall__ oam_spr(uint8 x, uint8 y, uint8 tile, uint8 attr);
 void __fastcall__ oam_meta_spr(uint8 x, uint8 y, const uint8 *data);

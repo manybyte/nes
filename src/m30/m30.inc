@@ -18,3 +18,15 @@ FLASH_UNLOCK_1 = $9555
 FLASH_UNLOCK_2 = $AAAA
 
 RAM_ROUTINE_MAX = 128
+
+; Reject fixed bank and addresses outside the switchable window.
+.macro flash_target
+    .import NES_PRG_BANKS
+    cmp #<(NES_PRG_BANKS - 1)
+    bcs invalid
+    lda ptr1+1
+    cmp #$80
+    bcc invalid
+    cmp #$C0
+    bcs invalid
+.endmacro

@@ -88,11 +88,69 @@ _m30_flash_write:
     stx ptr1+1
     jsr popa
     sta tmp1
+    flash_target
+    ; Offset in the current 4 KiB sector + count must be <= $1000.
+    ; Accept the exact boundary, reject 16-bit wrap.
+    lda ptr3
+    ora ptr3+1
+    bne :+
+    lda #1
+    ldx #0
+    rts
+:
+    clc
+    lda ptr1
+    adc ptr3
+    tax
+    lda ptr1+1
+    and #$0F
+    adc ptr3+1
+    bcs invalid
+    cmp #>M30_SECTOR_SIZE
+    bcc fits
+    bne invalid
+    cpx #0
+    bne invalid
+fits:
+    ; Inspect the whole destination before programming any part. This
+    ; code is fixed ROM and uses normal bank operations until flash is busy.
+    lda bank__reg
+    pha
+    lda tmp1
+    jsr _bank_prg
+    lda ptr1
+    sta ptr4
+    lda ptr1+1
+    sta ptr4+1
+    ldy #0
+    ldx #0
+check:
+    lda (ptr4),y
+    cmp #$FF
+    bne occupied
+    iny
+    bne :+
+    inc ptr4+1
+    inx
+:
+    cpx ptr3+1
+    bne check
+    cpy ptr3
+    bne check
+    pla
+    jsr _bank_prg
     lda #<routine
     sta ptr4
     lda #>routine
     sta ptr4+1
     ldy #routine_end - routine
     jmp m30__run
+occupied:
+    pla
+    jsr _bank_prg
+invalid:
+    lda #0
+    tax
+    rts
 
 .assert routine_end - routine <= RAM_ROUTINE_MAX, lderror, "m30 flash routine over the RAM buffer"
