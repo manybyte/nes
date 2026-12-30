@@ -61,4 +61,28 @@ VBUF_SIZE = 128
     jsr _vbuf_fill
 .endmacro
 
+VBUF_HEAD = 5
+.global _vbuf_fill_v
+; Mainline only, checked calls return 0 on empty or insufficient space.
+.global _vbuf_try_put, _vbuf_try_write, _vbuf_try_write_v
+.global _vbuf_try_fill, _vbuf_try_fill_v
+.struct vbuf_stream
+    addr      .word
+    src       .word
+    remaining .word
+    vertical  .byte
+.endstruct
+; Stream pointer on C stack, budget in A, bytes queued in A.
+.global _vbuf_stream_step
+
+.macro vbuf_fill_v paddr, pvalue, plen
+    .import pushax, pusha
+    nes__ldax paddr
+    jsr pushax
+    lda pvalue
+    jsr pusha
+    lda plen
+    jsr _vbuf_fill_v
+.endmacro
+
 .endif

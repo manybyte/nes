@@ -34,9 +34,11 @@ extern const uint8 sys__region_ntsc;
 #else
 #error "NES_REGION must be SYS_NTSC, SYS_PAL, SYS_DENDY or SYS_ALL"
 #endif
+#ifndef NES_LIBRARY
 #pragma rodata-name (push, "REGION")
 static const void *const sys__region_pull[] = { &SYS__REGION_FILE, sys__region_pull };
 #pragma rodata-name (pop)
+#endif
 
 uint8 __fastcall__ sys_region(void);
 

@@ -6,7 +6,6 @@ NES_LIBRARY = 1
 .exportzp vbuf__len
 .export vbuf__buf, vbuf__open, vbuf__run, vbuf__nmi_flush, vbuf__tail
 
-VBUF_HEAD   = 5
 VBUF_STEP   = 4
 VBUF_ACROSS = $80
 VBUF_DOWN   = $84
@@ -178,7 +177,16 @@ drop:
     jmp vbuf__run
 .endproc
 
+.proc _vbuf_fill_v
+    ldx #VBUF_DOWN
+    bne vbuf__fill
+.endproc
+
 .proc _vbuf_fill
+    ldx #VBUF_ACROSS
+.endproc
+
+.proc vbuf__fill
     ldy #1
     pha
     lda (c_sp),y
@@ -187,7 +195,6 @@ drop:
     lda (c_sp),y
     sta ptr2+1
     pla
-    ldx #VBUF_ACROSS
     jsr vbuf__open
     bcs drop
     ldy #0
