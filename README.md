@@ -7,6 +7,8 @@ cc65 V2.19 from retro65 revision `a6530f469`, GNU Make, and Python 3.
 ## Build a cartridge
 
 Put retro65's bin directory on PATH and set RETRO65 to its installation root.
+The library build also finds a built retro65 checkout beside this one. `make pak`
+builds every archive and packs `nes.pak`.
 For example, save this as `game.c` in the checkout.
 
 ```c

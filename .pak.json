@@ -1,7 +1,7 @@
 {
   "pak": 1,
   "name": "@manybyte/nes",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "description": "NES library for ca65 and cc65 programs built with retro65.",
   "tags": [
     "lib",
