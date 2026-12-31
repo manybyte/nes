@@ -22,107 +22,107 @@
   ],
   "profiles": {
     "nrom": [
-      "lib/libnes-nrom.lib",
-      "cfg/libnes-nrom.cfg"
+      "lib/nes-nrom.lib",
+      "cfg/nes-nrom.cfg"
     ],
     "nrom-128": [
-      "lib/libnes-nrom.lib",
-      "cfg/libnes-nrom-128.cfg"
+      "lib/nes-nrom.lib",
+      "cfg/nes-nrom-128.cfg"
     ],
     "cnrom": [
-      "lib/libnes-cnrom.lib",
-      "cfg/libnes-cnrom.cfg"
+      "lib/nes-cnrom.lib",
+      "cfg/nes-cnrom.cfg"
     ],
     "unrom": [
-      "lib/libnes-unrom.lib",
-      "cfg/libnes-unrom.cfg"
+      "lib/nes-unrom.lib",
+      "cfg/nes-unrom.cfg"
     ],
     "unrom-256k": [
-      "lib/libnes-unrom.lib",
-      "cfg/libnes-unrom-256k.cfg"
+      "lib/nes-unrom.lib",
+      "cfg/nes-unrom-256k.cfg"
     ],
     "unrom-nc": [
-      "lib/libnes-unrom.lib",
-      "cfg/libnes-unrom-nc.cfg"
+      "lib/nes-unrom.lib",
+      "cfg/nes-unrom-nc.cfg"
     ],
     "mmc1": [
-      "lib/libnes-mmc1.lib",
-      "cfg/libnes-mmc1.cfg"
+      "lib/nes-mmc1.lib",
+      "cfg/nes-mmc1.cfg"
     ],
     "mmc1-512k": [
-      "lib/libnes-mmc1.lib",
-      "cfg/libnes-mmc1-512k.cfg"
+      "lib/nes-mmc1.lib",
+      "cfg/nes-mmc1-512k.cfg"
     ],
     "mmc2": [
-      "lib/libnes-mmc2.lib",
-      "cfg/libnes-mmc2.cfg"
+      "lib/nes-mmc2.lib",
+      "cfg/nes-mmc2.cfg"
     ],
     "mmc3": [
-      "lib/libnes-mmc3.lib",
-      "cfg/libnes-mmc3.cfg"
+      "lib/nes-mmc3.lib",
+      "cfg/nes-mmc3.cfg"
     ],
     "mmc3-512k": [
-      "lib/libnes-mmc3.lib",
-      "cfg/libnes-mmc3-512k.cfg"
+      "lib/nes-mmc3.lib",
+      "cfg/nes-mmc3-512k.cfg"
     ],
     "mmc4": [
-      "lib/libnes-mmc4.lib",
-      "cfg/libnes-mmc4.cfg"
+      "lib/nes-mmc4.lib",
+      "cfg/nes-mmc4.cfg"
     ],
     "mmc5": [
-      "lib/libnes-mmc5.lib",
-      "cfg/libnes-mmc5.cfg"
+      "lib/nes-mmc5.lib",
+      "cfg/nes-mmc5.cfg"
     ],
     "mmc5-512k": [
-      "lib/libnes-mmc5.lib",
-      "cfg/libnes-mmc5-512k.cfg"
+      "lib/nes-mmc5.lib",
+      "cfg/nes-mmc5-512k.cfg"
     ],
     "mmc5-1m": [
-      "lib/libnes-mmc5.lib",
-      "cfg/libnes-mmc5-1m.cfg"
+      "lib/nes-mmc5.lib",
+      "cfg/nes-mmc5-1m.cfg"
     ],
     "axrom": [
-      "lib/libnes-axrom.lib",
-      "cfg/libnes-axrom.cfg"
+      "lib/nes-axrom.lib",
+      "cfg/nes-axrom.cfg"
     ],
     "m30": [
-      "lib/libnes-m30.lib",
-      "cfg/libnes-m30.cfg"
+      "lib/nes-m30.lib",
+      "cfg/nes-m30.cfg"
     ],
     "a53": [
-      "lib/libnes-a53.lib",
-      "cfg/libnes-a53.cfg"
+      "lib/nes-a53.lib",
+      "cfg/nes-a53.cfg"
     ],
     "all": [
-      "lib/libnes-unrom.lib",
-      "lib/libnes-nrom.lib",
-      "lib/libnes-mmc5.lib",
-      "lib/libnes-mmc4.lib",
-      "lib/libnes-mmc3.lib",
-      "lib/libnes-mmc2.lib",
-      "lib/libnes-mmc1.lib",
-      "lib/libnes-m30.lib",
-      "lib/libnes-cnrom.lib",
-      "lib/libnes-axrom.lib",
-      "lib/libnes-a53.lib",
-      "cfg/libnes-unrom.cfg",
-      "cfg/libnes-unrom-nc.cfg",
-      "cfg/libnes-unrom-256k.cfg",
-      "cfg/libnes-nrom.cfg",
-      "cfg/libnes-nrom-128.cfg",
-      "cfg/libnes-mmc5.cfg",
-      "cfg/libnes-mmc5-512k.cfg",
-      "cfg/libnes-mmc5-1m.cfg",
-      "cfg/libnes-mmc4.cfg",
-      "cfg/libnes-mmc3.cfg",
-      "cfg/libnes-mmc3-512k.cfg",
-      "cfg/libnes-mmc2.cfg",
-      "cfg/libnes-mmc1.cfg",
-      "cfg/libnes-mmc1-512k.cfg",
-      "cfg/libnes-m30.cfg",
-      "cfg/libnes-cnrom.cfg",
-      "cfg/libnes-axrom.cfg",
-      "cfg/libnes-a53.cfg"
+      "lib/nes-unrom.lib",
+      "lib/nes-nrom.lib",
+      "lib/nes-mmc5.lib",
+      "lib/nes-mmc4.lib",
+      "lib/nes-mmc3.lib",
+      "lib/nes-mmc2.lib",
+      "lib/nes-mmc1.lib",
+      "lib/nes-m30.lib",
+      "lib/nes-cnrom.lib",
+      "lib/nes-axrom.lib",
+      "lib/nes-a53.lib",
+      "cfg/nes-unrom.cfg",
+      "cfg/nes-unrom-nc.cfg",
+      "cfg/nes-unrom-256k.cfg",
+      "cfg/nes-nrom.cfg",
+      "cfg/nes-nrom-128.cfg",
+      "cfg/nes-mmc5.cfg",
+      "cfg/nes-mmc5-512k.cfg",
+      "cfg/nes-mmc5-1m.cfg",
+      "cfg/nes-mmc4.cfg",
+      "cfg/nes-mmc3.cfg",
+      "cfg/nes-mmc3-512k.cfg",
+      "cfg/nes-mmc2.cfg",
+      "cfg/nes-mmc1.cfg",
+      "cfg/nes-mmc1-512k.cfg",
+      "cfg/nes-m30.cfg",
+      "cfg/nes-cnrom.cfg",
+      "cfg/nes-axrom.cfg",
+      "cfg/nes-a53.cfg"
     ]
   }
 }

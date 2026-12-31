@@ -9,15 +9,15 @@ cc65 -Oirs -t nes -I include -o "$out/devices.s" tests/devices.c
 ca65 -t nes -o "$out/devices.o" "$out/devices.s"
 cc65 -Oirs -t nes -I include -o "$out/save-reset.s" tests/save_reset.c
 ca65 -t nes -o "$out/save-reset.o" "$out/save-reset.s"
-ld65 --remove-dead -C cfg/libnes-nrom.cfg -Ln "$out/devices.lbl" -o "$out/devices.nes" "$out/devices.o" lib/libnes-nrom.lib "$1"
+ld65 --remove-dead -C cfg/nes-nrom.cfg -Ln "$out/devices.lbl" -o "$out/devices.nes" "$out/devices.o" lib/nes-nrom.lib "$1"
 ca65 -t nes -I asminc -o "$out/clock-source.o" tests/clock_source.s
 cc65 -Oirs -t nes -I include -o "$out/clock.s" tests/clock.c
 ca65 -t nes -o "$out/clock.o" "$out/clock.s"
-for cfg in cfg/libnes-*.cfg; do
-    profile=${cfg#cfg/libnes-}
+for cfg in cfg/nes-*.cfg; do
+    profile=${cfg#cfg/nes-}
     profile=${profile%.cfg}
     name=$out/$profile
-    archive=lib/libnes-${profile%%-*}.lib
+    archive=lib/nes-${profile%%-*}.lib
     source=tests/boundary.c
     extra=
     ccflags=
@@ -76,29 +76,29 @@ for region in 1 2 3; do
     cc65 -Oirs -t nes -I include -D NES_REGION=$region -o "$name.s" tests/clock.c
     ca65 -t nes -o "$name.o" "$name.s"
     ca65 -t nes -I asminc -D NES_REGION=$region -o "$name-source.o" tests/clock_source.s
-    ld65 --remove-dead -C cfg/libnes-nrom.cfg -Ln "$name.lbl" -o "$name.nes" "$name.o" "$name-source.o" lib/libnes-nrom.lib "$1"
+    ld65 --remove-dead -C cfg/nes-nrom.cfg -Ln "$name.lbl" -o "$name.nes" "$name.o" "$name-source.o" lib/nes-nrom.lib "$1"
 done
 
 for shift_bits in 8 9; do
     name=$out/mmc1-wram-$shift_bits
-    ld65 --remove-dead -D NES_WRAM_SHIFT=$shift_bits -C cfg/libnes-mmc1.cfg \
-        -Ln "$name.lbl" -o "$name.nes" "$out/primitives.o" lib/libnes-mmc1.lib "$1"
+    ld65 --remove-dead -D NES_WRAM_SHIFT=$shift_bits -C cfg/nes-mmc1.cfg \
+        -Ln "$name.lbl" -o "$name.nes" "$out/primitives.o" lib/nes-mmc1.lib "$1"
 done
 
 for shift_bits in 0 8 9 10 11; do
     name=$out/mmc5-wram-$shift_bits
-    ld65 --remove-dead -D NES_WRAM_SHIFT=$shift_bits -C cfg/libnes-mmc5.cfg \
-        -Ln "$name.lbl" -o "$name.nes" "$out/primitives.o" lib/libnes-mmc5.lib "$1"
+    ld65 --remove-dead -D NES_WRAM_SHIFT=$shift_bits -C cfg/nes-mmc5.cfg \
+        -Ln "$name.lbl" -o "$name.nes" "$out/primitives.o" lib/nes-mmc5.lib "$1"
 done
 
-if ld65 --remove-dead -D NES_PRG_BANKS=1 -C cfg/libnes-nrom.cfg -o "$out/bad.nes" \
-        "$out/nrom.o" lib/libnes-nrom.lib "$1" 2>"$out/error"; then
+if ld65 --remove-dead -D NES_PRG_BANKS=1 -C cfg/nes-nrom.cfg -o "$out/bad.nes" \
+        "$out/nrom.o" lib/nes-nrom.lib "$1" 2>"$out/error"; then
     echo "Invalid NROM layout accepted" >&2
     exit 1
 fi
 grep -q 'NES_PRG_BANKS disagrees' "$out/error"
-if ld65 --remove-dead -D NES_CHR_BANKS=8 -C cfg/libnes-cnrom.cfg -o "$out/bad.nes" \
-        "$out/cnrom.o" "$out/markers.o" lib/libnes-cnrom.lib "$1" 2>"$out/error"; then
+if ld65 --remove-dead -D NES_CHR_BANKS=8 -C cfg/nes-cnrom.cfg -o "$out/bad.nes" \
+        "$out/cnrom.o" "$out/markers.o" lib/nes-cnrom.lib "$1" 2>"$out/error"; then
     echo "Invalid CNROM layout accepted" >&2
     exit 1
 fi

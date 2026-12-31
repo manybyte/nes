@@ -32,8 +32,8 @@ For assembly, provide `_main`, use `.forceimport __STARTUP__` and include
 When using packaged files without the Makefile, run both steps below.
 
 ```sh
-ld65 --remove-dead -C cfg/libnes-mmc1-512k.cfg -o game.linked game.o \
-    lib/libnes-mmc1.lib "$RETRO65/lib/nes.lib"
+ld65 --remove-dead -C cfg/nes-mmc1-512k.cfg -o game.linked game.o \
+    lib/nes-mmc1.lib "$RETRO65/lib/nes.lib"
 python3 tools/finalize.py game.linked game.nes
 ```
 

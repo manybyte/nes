@@ -6,7 +6,7 @@ SHARED_S := $(sort $(wildcard src/region_*.s)) $(sort $(filter-out src/region_%,
 SHARED_C := $(sort $(wildcard src/*.c))
 SHARED := $(patsubst src/%.s,build/obj/%.o,$(SHARED_S)) $(patsubst src/%.c,build/obj/%.o,$(SHARED_C))
 
-LIBS := $(foreach m,$(MAPPERS),lib/libnes-$(m).lib)
+LIBS := $(foreach m,$(MAPPERS),lib/nes-$(m).lib)
 
 .SUFFIXES:
 .PHONY: all clean
@@ -14,7 +14,7 @@ LIBS := $(foreach m,$(MAPPERS),lib/libnes-$(m).lib)
 all: $(LIBS)
 
 define MAPPER_LIB
-lib/libnes-$(1).lib: $$(SHARED) $$(patsubst src/%.s,build/obj/%.o,$$(sort $$(wildcard src/$(1)/*.s))) $$(patsubst src/%.c,build/obj/%.o,$$(sort $$(wildcard src/$(1)/*.c)))
+lib/nes-$(1).lib: $$(SHARED) $$(patsubst src/%.s,build/obj/%.o,$$(sort $$(wildcard src/$(1)/*.s))) $$(patsubst src/%.c,build/obj/%.o,$$(sort $$(wildcard src/$(1)/*.c)))
 	@mkdir -p lib
 	rm -f $$@
 	ar65 r $$@ $$^
@@ -46,10 +46,10 @@ NES_LIB ?= nes.lib
 MAPPER = $(firstword $(subst -, ,$(PROFILE)))
 
 .PHONY: rom
-rom: lib/libnes-$(MAPPER).lib $(OBJECTS)
+rom: lib/nes-$(MAPPER).lib $(OBJECTS)
 	@test -n "$(OBJECTS)" || { echo 'Set OBJECTS to the game object files'; exit 1; }
 	@mkdir -p build
-	ld65 --remove-dead $(LDFLAGS) -C cfg/libnes-$(PROFILE).cfg -o build/$(PROFILE).linked $(OBJECTS) $< "$(NES_LIB)"
+	ld65 --remove-dead $(LDFLAGS) -C cfg/nes-$(PROFILE).cfg -o build/$(PROFILE).linked $(OBJECTS) $< "$(NES_LIB)"
 	python3 tools/finalize.py build/$(PROFILE).linked "$(ROM)"
 
 .PHONY: check
