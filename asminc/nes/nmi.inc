@@ -8,4 +8,15 @@ NES_NMI_INC = 1
 .global _nmi_frames
 .global _nmi_set_hook
 
+; From NMI_RESERVE, defer this ready frame's VBUF and PAL stages together.
+; No flag to clear. Resume ahead of every NMI_LIB contributor in link order.
+.macro nmi_defer_uploads
+    .local resume
+    jmp resume
+    .pushseg
+    .segment "NMI_RESUME"
+resume:
+    .popseg
+.endmacro
+
 .endif

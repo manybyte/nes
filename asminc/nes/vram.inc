@@ -59,4 +59,8 @@ NES_VRAM_INC = 1
     jsr _vram_read
 .endmacro
 
+; Pointer and input size on C stack, output limit in A/X.
+; Returns false without touching the PPU on malformed or oversized input.
+.global _vram_unrle_checked
+
 .endif

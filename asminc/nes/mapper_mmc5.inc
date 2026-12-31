@@ -1,0 +1,44 @@
+.ifndef NES_MAPPER_MMC5_INC
+NES_MAPPER_MMC5_INC = 1
+
+.include "nes/sys.inc"
+
+; CHR_SPRITE and CHR_BACKGROUND are register bases. EXRAM is the 1 KiB base.
+MMC5_PULSE1_CTRL     = $5000
+MMC5_PULSE1_LO       = $5002
+MMC5_PULSE1_HI       = $5003
+MMC5_PULSE2_CTRL     = $5004
+MMC5_PULSE2_LO       = $5006
+MMC5_PULSE2_HI       = $5007
+MMC5_PCM_CONTROL     = $5010
+MMC5_PCM_DATA        = $5011
+MMC5_AUDIO_STATUS    = $5015
+MMC5_PRG_MODE        = $5100
+MMC5_CHR_MODE        = $5101
+MMC5_RAM_PROTECT1    = $5102
+MMC5_RAM_PROTECT2    = $5103
+MMC5_EXRAM_MODE      = $5104
+MMC5_NAMETABLES      = $5105
+MMC5_FILL_TILE       = $5106
+MMC5_FILL_COLOR      = $5107
+MMC5_WRAM_BANK       = $5113
+MMC5_PRG_8000        = $5114
+MMC5_PRG_A000        = $5115
+MMC5_PRG_C000        = $5116
+MMC5_PRG_E000        = $5117
+MMC5_CHR_SPRITE      = $5120
+MMC5_CHR_BACKGROUND  = $5128
+MMC5_CHR_UPPER       = $5130
+MMC5_SPLIT_CONTROL   = $5200
+MMC5_SPLIT_SCROLL    = $5201
+MMC5_SPLIT_BANK      = $5202
+MMC5_IRQ_SCANLINE    = $5203
+MMC5_IRQ_STATUS      = $5204
+MMC5_MULTIPLICAND    = $5205
+MMC5_MULTIPLIER      = $5206
+MMC5_EXRAM           = $5C00
+
+.global _mmc5_irq_ack, _mmc5_irq_at, _mmc5_irq_next, _mmc5_irq_off
+.global _mmc5_wram_enable, _mmc5_wram_disable
+
+.endif

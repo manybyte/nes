@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Execute libnes regression ROMs using headless FCEUX."""
 import argparse
+import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import uuid
 
 PASS = 0x50
 
@@ -26,11 +29,23 @@ def run_rom(rom, address, executable, frames, timeout):
         shutil.copyfile(rom, isolated_rom)
         result = work / "result.txt"
         script = work / "test.lua"
+        four_score = rom.stem == "devices"
+        save_reset = "true" if rom.stem.startswith("save-reset-") else "false"
         script.write_text(f'''emu.speedmode("maximum")
+local expect_reset = {save_reset}
+local did_reset = false
 for frame = 1, {frames} do
     emu.frameadvance()
     local value = memory.readbyte({address})
-    if value ~= 0 then
+    if expect_reset and value == 0x41 then
+        if not did_reset then
+            did_reset = true
+            emu.softreset()
+        end
+    elseif value ~= 0 then
+        if expect_reset and not did_reset and value == 0x50 then
+            value = 0x46
+        end
         local file = assert(io.open({json.dumps(str(result))}, "w"))
         file:write(tostring(value))
         file:close()
@@ -40,7 +55,18 @@ end
 os.exit(1)
 ''')
         command = [executable, "--no-config", "1", "--newppu", "0", "--sound", "0", "--loadstate", "99",
-                   "--savestate", "99", "--loadlua", str(script), str(isolated_rom)]
+                   "--fourscore", "1" if four_score else "0", "--savestate", "99"]
+        if four_score:
+            # Movie playback supplies deterministic inputs even without a focused window.
+            movie = work / "input.fm2"
+            checksum = hashlib.md5(isolated_rom.read_bytes()[16:]).digest()
+            encoded = base64.b64encode(checksum).decode("ascii")
+            movie.write_text(f"version 3\nemuVersion 20700\nromFilename {rom.name}\n"
+                             f"romChecksum base64:{encoded}\nguid {uuid.uuid4()}\n"
+                             "palFlag 0\nfourscore 1\nport0 1\nport1 1\nport2 0\n" +
+                             "|0|.......A|......B.|.....S..|....T...||\n" * (frames + 1))
+            command.extend(["--playmov", str(movie)])
+        command.extend(["--loadlua", str(script), str(isolated_rom)])
         env = dict(os.environ, SDL_VIDEODRIVER="dummy", QT_QPA_PLATFORM="offscreen")
         try:
             completed = subprocess.run(command, cwd=work, env=env, capture_output=True,

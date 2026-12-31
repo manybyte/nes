@@ -1,4 +1,4 @@
-MAPPERS := nrom cnrom unrom mmc1 mmc3 axrom m30 a53
+MAPPERS := nrom cnrom unrom mmc1 mmc2 mmc3 mmc4 mmc5 axrom m30 a53
 ASFLAGS := -g -t nes -I asminc
 CFLAGS := -g -Oirs -t nes -I include
 
@@ -26,9 +26,10 @@ build/obj/%.o: src/%.s Makefile
 	@mkdir -p $(dir $@)
 	ca65 $(ASFLAGS) --create-dep $@.d -I $(dir $<) -o $@ $<
 
+.PRECIOUS: build/obj/%.s
 build/obj/%.s: src/%.c Makefile
 	@mkdir -p $(dir $@)
-	cc65 $(CFLAGS) --create-dep $@.d --dep-target $(@:.s=.o) -o $@ $<
+	cc65 $(CFLAGS) --create-full-dep $@.d -o $@ $<
 
 build/obj/%.o: build/obj/%.s Makefile
 	ca65 $(ASFLAGS) --create-dep $@.d -I $(dir $(patsubst build/obj/%,src/%,$<)) -o $@ $<
@@ -58,3 +59,8 @@ check: all
 .PHONY: check-runtime
 check-runtime: check
 	python3 tests/run_fceux.py build/check
+
+.PHONY: check-zapper
+check-zapper: build/obj/pad_devices.o
+	cl65 -t sim6502 -Oirs -I include --obj-path build -o build/zapper tests/zapper.c $<
+	sim65 build/zapper

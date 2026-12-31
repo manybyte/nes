@@ -1,4 +1,4 @@
-# libnes
+# nes
 
 NES primitives for cc65 C and ca65 assembly. Use retro65 with a linker that supports
 `--remove-dead` and `remove_dead` segments. The native build was tested with
@@ -28,7 +28,7 @@ make rom PROFILE=nrom OBJECTS=build/game.o NES_LIB="$RETRO65/lib/nes.lib" ROM=bu
 ```
 
 For assembly, provide `_main`, use `.forceimport __STARTUP__` and include
-`nes/*.inc` as needed. Link the chosen libnes archive before retro65's nes.lib.
+`nes/*.inc` as needed. Link the chosen NES library archive before retro65's nes.lib.
 When using packaged files without the Makefile, run both steps below.
 
 ```sh
@@ -53,7 +53,10 @@ profiles. The finalizer accepts already copied images.
 | unrom-256k | 2 | 256 | 16 KiB at $8000 | 8 KiB RAM | none |
 | cnrom | 3 | 32 | fixed | 32 KiB ROM | none |
 | mmc1, mmc1-512k | 1 | 256, 512 | 16 KiB at $8000 | 8 KiB RAM | 8 KiB |
+| mmc2 | 9 | 128 | 8 KiB at $8000 | 128 KiB ROM | none |
 | mmc3, mmc3-512k | 4 | 256, 512 | 8 KiB at $8000 and $A000 | 8 KiB RAM | 8 KiB |
+| mmc4 | 10 | 256 | 16 KiB at $8000 | 128 KiB ROM | 8 KiB |
+| mmc5, mmc5-512k, mmc5-1m | 5 | 256, 512, 1024 | 8 KiB at $8000 and $A000 | 128 KiB ROM | 8 KiB |
 | axrom | 7 | 256 | 32 KiB at $8000 | 8 KiB RAM | none |
 | m30 | 30 | 512 | 16 KiB at $8000 | 32 KiB RAM | none |
 | a53 | 28 | 256 | 16 KiB at $8000 | 32 KiB RAM | none |
@@ -73,9 +76,40 @@ the profile suffix. Set link symbols with ld65 `-D`, e.g. `NES_MIRRORING=0`
 for horizontal MMC1 startup and reset (default 1, vertical). Use a matching
 physical layout when changing PRG size. The header models one WRAM class
 (volatile or battery-backed) and either CHR ROM or CHR RAM. Header overrides
-must match the physical board. MMC1 and MMC3 start with WRAM disabled.
+must match the physical board. MMC1, MMC3 and MMC5 start with WRAM writes disabled.
 Use the mapper APIs to enable $6000–$7FFF and initialize saves explicitly.
 MMC1 can address up to four 8 KiB WRAM banks with compatible wiring.
+
+MMC2 keeps the final 24 KiB at $A000-$FFFF fixed. PRG and data banking share
+the single 8 KiB window at $8000. Use `bank_chr(0..15)` to select an 8 KiB
+graphics pair in both FD/FE latch alternatives. CHR0 through CHR31 hold
+physical 4 KiB graphics banks. The raw registers in `nes/mapper_mmc2.h` or
+`nes/mapper_mmc2.inc` expose the individual 4 KiB FD and FE choices for
+both pattern tables; direct writes invalidate the generic bank shadows.
+Mirroring may be horizontal or vertical.
+
+MMC4 keeps the final 16 KiB at $C000-$FFFF fixed. PRG and data banking share
+one 16 KiB window at $8000. `bank_chr(0..15)` selects an 8 KiB graphics pair
+for both PPU latch alternatives. `nes/mapper_mmc4.h` and `nes/mapper_mmc4.inc`
+expose the independent 4 KiB FD and FE registers; direct writes invalidate
+related generic bank shadows. The 8 KiB WRAM at $6000 is always mapped and
+can be marked battery-backed using `__NES_BATTERY__=1`. `wram_enable(0)` and
+`wram_disable()` succeed without changing its mapping.
+
+MMC5 profiles keep the final 16 KiB at $C000-$FFFF for the runtime, vectors
+and DPCM. Place graphics in CHR0 through CHR127 (each a physical 8 KiB bank)
+or in CHARS using sections that fit within a 64 KiB linker page. Use
+`bank_chr` to select an 8 KiB ROM bank. Override NES_CHR_BANKS up to 128
+(1 MiB) with matching hardware. Mode 3 provides independent 8 KiB PRG windows;
+the default CHR mode is 0. The mirroring API supports horizontal, vertical
+and one-screen modes. MMC5 can use NES_WRAM_SHIFT of 0 or 7-11 for 0, 8, 16,
+32, 64 or 128 KiB with matching hardware. The WRAM API enables writes;
+MMC5 reads remain available when writes are locked. The 16 KiB layout selects
+two ETROM chips. Use `nes/mapper_mmc5.h` or `nes/mapper_mmc5.inc` for ExRAM,
+extended attributes, separate sprite/background banks, multiplication and
+expansion audio registers. Raw writes to mapping registers invalidate the
+generic bank shadows. Raster IRQs need a target in 1-239 and rendering enabled;
+the library acknowledges the scanline IRQ before the game IRQ hook.
 
 Include `nes/board.h` or `nes/board.inc` to read the optional link-time
 descriptor. For example, use `nes_board.flags & BOARD_IRQ` in C or
@@ -90,7 +124,7 @@ headers cover smaller CHR windows. Mapper 30 reserves CHR bank 3 in four-screen 
   `BANK_PRG_FIXED` both call the mapper backend. Call outside the affected
   window. Use `bank_call`, wrapped calls or assembly `farjsr` for code in a
   switched bank. AxROM needs RAM or its replicated stub to switch banks.
-* `bank_data` aliases PRG except on MMC3 ($A000). Fixed NROM and CNROM ignore
+* `bank_data` aliases PRG except on MMC3 and MMC5 ($A000). Fixed NROM and CNROM ignore
   changes and report bank 0. Unsupported CHR and mirroring setters do
   nothing. Use the getters instead of reading raw register shadows.
 * Guard the entire mainline scope with `if (bank_can_push(n)) { bank_push(n);
@@ -126,11 +160,164 @@ fragments in these slots and STARTUP_GAME fall through. Preserve interrupted
 scratch state and acknowledge IRQ sources. C hook wrappers save 24 cc65
 scratch bytes on the hardware stack. Use assembly slots for tight timing.
 
+### Game clocks
+
+Use `<nes/clock.h>` or `nes/clock.inc` on any profile. Each `game_clock`
+occupies three caller-owned bytes. Keep it in writable RAM and use it
+from the main loop. No clock adds work to NMI. Games that never reference
+the clock link no clock code or state.
+
+```c
+#include <nes/clock.h>
+#include <nes/nmi.h>
+
+static game_clock timer;
+static uint16 elapsed;
+static uint8 remaining = 90;
+
+int main(void)
+{
+    uint8 ticks;
+    clock_start(&timer, clock_fps());
+    for (;;) {
+        nmi_wait();
+        ticks = clock_poll(&timer);
+        elapsed += ticks;
+        remaining = ticks >= remaining ? 0 : remaining - ticks;
+    }
+}
+```
+
+`clock_start` accepts 1–255 frames per tick and treats zero as one.
+For example, use 20 for a tick every 20 frames. `clock_fps()` gives a
+nominal second, 60 frames on NTSC or 50 on PAL and Dendy. A fixed
+`NES_REGION` uses a constant. `SYS_ALL` reads the startup measurement
+through `sys_region()`. These are frame counts, so real seconds can drift.
+
+`clock_poll` returns **all** whole ticks due and retains the fractional
+tick. It samples the same byte as `nmi_frames()`, including lag NMIs.
+While running, poll or pause at least every 255 NMIs. A wrap is safe,
+but 256 elapsed NMIs look like zero. With NMI disabled the clock stops.
+
+On entering a menu, use `clock_pause(&timer)` in place of the last poll
+and apply its returned ticks. Polling or pausing again yields zero.
+`clock_resume` skips the entire pause, preserving partial progress.
+Resuming a running clock has no effect. `clock_reset` discards partial
+progress and starts a full period, even from pause. The game controls
+when to clear its own elapsed and countdown values.
+
+In ca65 allocate `.res .sizeof(game_clock)`. For `_clock_start`, push
+the pointer with `pushax`, then load the period into A using `clock_fps`
+or an immediate value. Pass the pointer in A/X for the other calls.
+`_clock_poll` and `_clock_pause` return the tick count in A.
+
+### Reserving a ready frame for a large transfer
+
+A game or library can decide after OAM DMA whether to defer **both**
+`NMI_VBUF` and `NMI_PAL`. Include `nes/nmi.inc` and put a small predicate
+in `NMI_RESERVE`. Perform the transfer in the usual `NMI_LIB` or `NMI_GAME`
+slot, before the NES library restores the scroll registers.
+
+```asm
+.segment "NMI_RESERVE"
+    lda strip_pending
+    beq :+
+    nmi_defer_uploads
+:
+```
+
+The macro emits a three-byte, three-cycle jump to a label in `NMI_RESUME`
+immediately before `NMI_LIB`. Leave that slot empty. The jump also bypasses
+any later reservation predicates. Use one owner to arbitrate competing
+large transfers. The slots cost no RAM or cycles when unused and import
+neither upload module. Custom configs need both optional segments in
+the same order as the supplied profiles.
+
+A deferred queue stays intact. Check `vbuf_free()` before appending and
+allow five header bytes per run. Palette edits coalesce until the next
+unreserved ready frame. To guarantee service, publish a frame with no
+reservation via `nmi_wait()` before starting another large transfer.
+Budget all other NMI work separately, including hook saves and DMC stalls.
+
 Use direct VRAM transfers with rendering off and exclusive PPU access.
 `vram_read` primes the read buffer once. For immediate palette reads on
 supporting PPUs use `vram_read_raw` and mask to six bits. `oam_get` returns
 a byte offset that wraps at 64 sprites. `oam_full` distinguishes that case
 from empty. Clear or set the cursor to resume appending.
+
+### Checked uploads and streaming
+
+Use `vbuf_try_put`, `vbuf_try_write`, `vbuf_try_write_v`, `vbuf_try_fill` or
+`vbuf_try_fill_v` in the main loop. Empty or oversized runs return false
+without changing the queue. A run costs VBUF_HEAD bytes plus its payload.
+The suffix `_v` selects an address increment of 32. The unchecked
+`vbuf_fill_v` follows the existing void API. Keep a single queue producer.
+
+For a large upload, initialize a `vbuf_stream` with the PPU address,
+source pointer, remaining byte count and vertical flag. Each step returns
+the number of bytes copied into the queue. A step with no room leaves
+the job unchanged. Keep the source bank mapped while stepping and allow
+the last queued run to flush before assuming it is visible.
+
+```c
+/* With nes/vbuf.h and nes/nmi.h. Run once per frame in the main loop. */
+if (job.remaining) vbuf_stream_step(&job, 64);
+nmi_wait();
+```
+
+For rendering-off uploads, `vram_unrle_checked(data, size, limit)` first
+validates the stream in stable memory. The first byte is the tag. A tag
+followed by a count repeats the last literal that many more times. A count
+of zero terminates. Missing data, an initial repeat, a wrapping input range
+or more than `limit` output bytes fails before any PPU write. Set the PPU
+address, increment and destination limit yourself.
+
+### Raster timing and input
+
+* `split_scroll_timeout(x, y, polls)` shares a status-read budget between
+  waiting for the previous sprite-zero hit to clear and the new hit to
+  arrive. It returns false without writing scroll on timeout. Status reads
+  reset the PPU latch. A hit needs overlapping opaque background and sprite
+  zero pixels with both layers visible. Use `split_scroll` for the original
+  unbounded wait.
+* `nes/raster.h` and `nes/raster.inc` use the linked backend. Only MMC3
+  supplies scanline IRQs. Other boards return false. With rendering on,
+  background at $0000 and 8×8 sprites at $1000, install an `irq_set_hook`
+  callback, schedule `raster_at(line)` and call `irq_on()`. The NMI rearms
+  the first split every frame. From the IRQ use `raster_next(lines)` for
+  a relative delay or zero to stop this frame. Values above 239 fail.
+  `raster_off()` cancels future splits. MMC3 acknowledges before IRQ_GAME.
+  Keep other IRQ sources disabled or service them separately. Use IRQ_GAME
+  assembly for cycle-sensitive writes because C hooks save registers first.
+* `pad_poll_bounded(port, max_reads)` requires two successive equal samples
+  on port 0 or 1. On failure ignore previous edge flags, which remain intact.
+  The bound limits retries and cannot guarantee an interference-free sample.
+* `pad_four_score(players)` reads one [Four Score](https://www.nesdev.org/wiki/Controller_detection)
+  snapshot. It fills four bytes in player order only if both signatures
+  match. `pad_zapper(port)` samples [Zapper](https://www.nesdev.org/wiki/Zapper)
+  light and trigger once, with both flags active high. Sample light at the
+  appropriate point in the frame. Neither call alters normal pad history.
+
+### Cartridge work RAM
+
+`nes/wram.h` and `nes/wram.inc` expose `wram_kind()` and `wram_banks()`.
+MMC3 supports one 8 KiB bank. MMC1 supports one, two or four banks with
+matching wiring and CHR RAM for the larger variants. Other backends return
+WRAM_NONE and fail operations without accessing the cartridge. Mapper 30
+uses its separate flash API.
+
+Use `-D __NES_BATTERY__=1` at link time for battery-backed WRAM. The
+generic API preserves the header selection. Existing `mmc1_wram` and
+`mmc3_wram` calls still request a battery when linked. WRAM_BATTERY
+describes the image, without testing persistence on hardware.
+
+`wram_read(bank, offset, dst, len)` and `wram_write(bank, offset, src, len)`
+reject empty, wrapping or cross-bank ranges before changing the mapping.
+Use allocated buffers in $0200–$07FF, or a mapped PRG ROM write source.
+Successful calls leave WRAM disabled. For direct access, call
+`wram_enable(bank)`, access $6000–$7FFF and call `wram_disable()`.
+Keep mapper changes and WRAM access out of interrupt handlers during these
+operations. Initialize and validate save contents in the game.
 
 ## Tests and new backends
 
@@ -138,10 +325,16 @@ from empty. Clear or set the cursor to resume appending.
 invalid geometry and finalization, and emits runtime fixtures under
 `build/check`. Run each .nes on a palette-readback-capable emulator and
 inspect `_result` at the address in its .lbl. Zero means running, $50 means
-success and other values identify the failing check in tests/boundary.c
-or tests/cnrom.c. The CNROM fixture checks both ends of all four CHR
-banks, fixed PRG, startup, NMI and invalid selections. It was verified
-with FCEUX. Studio's NES WASM emulator does not implement mapper 3.
+success and other values identify the failing check in the fixture source.
+The clock fixtures exercise real ready and lag NMIs on all profiles,
+advance the counter for wrap and long stalls, and compare C and ca65 rates
+for each region setting. The primitives run on all profiles and additional
+WRAM variants. The
+devices fixture expects Four Score input supplied by tests/run_fceux.py.
+The save-reset fixtures verify battery-backed WRAM across a soft reset.
+The CNROM fixture checks both ends of all four CHR banks, fixed PRG,
+startup, NMI and invalid selections. It was verified with FCEUX and
+Studio's NES WASM emulator.
 
 
 With FCEUX 2.7 installed on PATH, run the regression ROMs headlessly in an
@@ -150,11 +343,14 @@ immediate palette readback:
 
 ```sh
 make check-runtime NES_LIB="$RETRO65/lib/nes.lib"
+make check-zapper  # sim65 models all input bit patterns in RAM
 ```
 
 To add a board, register its archive in Makefile and its profiles in
 .pak.json. Supply a matching cfg, reset and vectors, cartridge header and
 board_layout declaration, and the bank API including interrupt save/restore.
-Reuse the shared push/pop includes where the window model matches. Keep
+Reuse the shared push/pop includes where the window model matches. Provide
+raster and WRAM backends or include the corresponding no_raster.inc and
+no_wram.inc stubs. Keep
 mapper-only functions in paired headers. Test switched data, interrupted
 writes, vectors, metadata and timing on the target hardware or emulator.

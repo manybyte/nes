@@ -1,6 +1,7 @@
 NES_LIBRARY = 1
 .include "nes/pad.inc"
 .importzp tmp1, tmp2
+.export pad__read, pad__commit
 .export pad__held, pad__pressed, pad__released
 
 .segment "BSS"
@@ -17,6 +18,9 @@ again:
     jsr pad__read
     cmp tmp1
     bne again
+.endproc
+
+.proc pad__commit
     lda pad__held,x
     eor #$FF
     and tmp1
@@ -29,8 +33,9 @@ again:
     sta pad__held,x
     ldx #0
     rts
+.endproc
 
-pad__read:
+.proc pad__read
     ldy #1
     sty PAD_PORT1
     dey

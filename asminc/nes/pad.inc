@@ -20,4 +20,9 @@ PAD_RIGHT  = $01
 .global _pad_pressed
 .global _pad_released
 
+; Ports 0 and 1. Failure leaves previous state/output intact.
+.global _pad_poll_bounded, _pad_four_score, _pad_zapper
+PAD_ZAPPER_LIGHT   = $08
+PAD_ZAPPER_TRIGGER = $10
+
 .endif

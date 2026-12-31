@@ -5,4 +5,8 @@ NES_SPLIT_INC = 1
 
 .global _split_scroll
 
+; X and Y on C stack, total status-read budget in A/X.
+; Returns false on timeout without writing scroll or address.
+.global _split_scroll_timeout
+
 .endif

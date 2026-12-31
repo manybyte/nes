@@ -1,3 +1,4 @@
+NES_LIBRARY = 1
 .include "nes/bank.inc"
 .export bank__init
 

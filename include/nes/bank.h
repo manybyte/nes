@@ -14,7 +14,7 @@ uint8 __fastcall__ bank_prg_get(void);
 void __fastcall__ bank_data(uint8 bank);
 uint8 __fastcall__ bank_data_get(void);
 /* Mainline only. Push/pop operate on the data window (PRG alias
-   except on MMC3). Full, empty or out-of-range operations are ignored.
+   except on MMC3 and MMC5). Full, empty or out-of-range operations are ignored.
    Guard a push and its matching pop together with bank_can_push(bank).
    Caller must still be outside the affected PRG window. */
 bool __fastcall__ bank_can_push(uint8 bank);

@@ -16,4 +16,8 @@ void __fastcall__ vram_read(void *dst, uint16 len);
 void __fastcall__ vram_inc(bool by32);
 void __fastcall__ vram_unrle(const uint8 *data);
 
+/* Check the entire tagged stream through its terminator before writing.
+   Source must remain stable. Limits count input bytes and decoded bytes. */
+bool __fastcall__ vram_unrle_checked(const uint8 *data, uint16 size, uint16 limit);
+
 #endif

@@ -19,4 +19,14 @@ uint8 __fastcall__ pad_held(uint8 port);
 uint8 __fastcall__ pad_pressed(uint8 port);
 uint8 __fastcall__ pad_released(uint8 port);
 
+/* Ports are 0 and 1. Require two consecutive matching samples in at
+   most max_reads. Failure leaves held/pressed/released unchanged. */
+bool __fastcall__ pad_poll_bounded(uint8 port, uint8 max_reads);
+/* Four Score snapshot, players 1..4. Invalid signatures leave output
+   unchanged. Zapper returns normalized active-high light and trigger. */
+bool __fastcall__ pad_four_score(uint8 *players);
+#define PAD_ZAPPER_LIGHT   0x08
+#define PAD_ZAPPER_TRIGGER 0x10
+uint8 __fastcall__ pad_zapper(uint8 port);
+
 #endif
