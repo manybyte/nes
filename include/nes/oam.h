@@ -18,6 +18,18 @@ void __fastcall__ oam_clear(void);
 void __fastcall__ oam_spr(uint8 x, uint8 y, uint8 tile, uint8 attr);
 void __fastcall__ oam_meta_spr(uint8 x, uint8 y, const uint8 *data);
 
+/* Optional signed physical-screen placement (physical Y, not OAM Y).
+   Individual hardware sprite origins outside X=0..255 or Y=1..239
+   are omitted. A valid origin at the right/bottom edge is clipped by
+   the PPU. The bounds variant further restricts inclusive OAM origins;
+   use display mask and sprite height to derive the limits. */
+typedef struct {
+    uint8 min_x, max_x, min_oam_y, max_oam_y;
+} oam_clip_bounds;
+void __fastcall__ oam_meta_spr_clipped(int16 x, int16 y, const uint8 *data);
+void __fastcall__ oam_meta_spr_clipped_bounds(int16 x, int16 y,
+    const uint8 *data, const oam_clip_bounds *bounds);
+
 extern uint8 oam_spr_x;
 extern uint8 oam_spr_y;
 extern uint8 oam_spr_tile;

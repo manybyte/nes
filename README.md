@@ -247,6 +247,67 @@ supporting PPUs use `vram_read_raw` and mask to six bits. `oam_get` returns
 a byte offset that wraps at 64 sprites. `oam_full` distinguishes that case
 from empty. Clear or set the cursor to resume appending.
 
+### Clipped metasprites
+
+Use `oam_meta_spr_clipped(int16 x, int16 y, const uint8 *frame)` when an
+actor's screen origin can be outside the display. Pass physical screen Y.
+The renderer converts it to OAM Y (physical Y minus one). The frame uses
+the existing signed `dx,dy,tile,attr` records. The byte `$80` terminates
+the list at a record's dx position. A dy of `$80` is an ordinary -128.
+
+```c
+/* Two 8x8 sprites sharing one screen-space origin. */
+static const uint8 frame[] = {0,0,20,0, 8,0,21,0, 0x80};
+oam_set(4); /* Preserve sprite zero. */
+oam_meta_spr_clipped(screen_x, screen_y, frame);
+oam_hide_rest();
+```
+
+Each record may enter OAM at X=0..255 and physical Y=1..239. Origins left
+of X=0 or above Y=1 cannot be represented in OAM and the corresponding
+tile record is omitted. A valid origin at the right or bottom edge
+produces the normal PPU-clipped partial tile in either 8×8 or 8×16 mode.
+Tiles and attributes pass through the routine. Rejected records consume
+no sprite capacity, and the renderer stops immediately when OAM fills.
+`oam_meta_spr` retains its wrapping byte-coordinate API and remains useful
+for authored envelopes known to have representable origins.
+
+For a display with a real sprite mask, use
+`oam_meta_spr_clipped_bounds(x, y, frame, &limits)` with an
+`oam_clip_bounds` containing inclusive X and OAM Y origin limits. For a
+half-open visible rectangle [left,right) × [top,bottom) and sprite height
+h=8 or 16, compute
+
+- `min_x = max(0, left-7)`, `max_x = right-1`
+- `min_oam_y = max(0, top-h)`, `max_oam_y = min(238, bottom-2)`
+
+Use an inverted interval for an empty representable region. For example,
+when PPUMASK hides sprites in the left eight pixels, `min_x=1` retains
+sprites that overlap the window and physically clips their hidden pixels.
+The bounds variant omits whole records based on these origin limits;
+an interior pixel mask must be implemented by the display itself. The
+caller supplies limits derived from the current sprite height. A maximum
+OAM Y above 238 is clamped before rendering.
+
+For direct ca65 calls, include `nes/oam.inc`. Store the frame pointer in
+`oam_clip_data` and signed physical-screen origin words in `oam_clip_x`
+and `oam_clip_y`, then call `oam_meta_clip_asm`. For bounded calls, also
+copy the four limits into `oam_clip_limits` and call
+`oam_meta_clip_bounds_asm`. These zero page workspaces are scratch.
+All entries use the existing cursor and full flag, are mainline calls,
+and leave NMI publication to the game. Standalone hosts with their own
+OAM page/cursor can instantiate the same pure assembly kernel in
+`nes/oam_clip_core.inc`.
+
+The optional physical assembly kernel adds 138 CODE bytes and six
+zero-page bytes; the bounded kernel adds 164 CODE bytes and ten
+zero-page bytes including the shared six-byte workspace. Their C
+adapters add 35 and 54 CODE bytes, respectively, plus normal cc65
+stack helpers if absent. There is no extra OAM, BSS, or per-actor
+allocation. Applications omitting these entries link none of their
+code or state. See [performance and tests](docs/oam-clipping.md) for
+the measured costs.
+
 ### Checked uploads and streaming
 
 Use `vbuf_try_put`, `vbuf_try_write`, `vbuf_try_write_v`, `vbuf_try_fill` or

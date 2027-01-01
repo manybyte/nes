@@ -1,0 +1,288 @@
+workload,parts,entry,compiler,cycles,code_bytes,hw_stack,result
+inside,1,asm-physical,ca65,196,138,3,PASS
+inside,1,asm-bounds,ca65,224,164,3,PASS
+inside,1,C-physical,retro65 -Oirs,362,237,5,PASS
+inside,1,C-physical,cc65 unopt,414,240,7,PASS
+inside,1,C-physical,retro65 unopt,414,240,7,PASS
+inside,1,C-bounds,retro65 -Oirs,491,293,5,PASS
+inside,1,C-bounds,cc65 unopt,576,292,7,PASS
+inside,1,C-bounds,retro65 unopt,576,292,7,PASS
+inside,1,C-legacy,retro65 -Oirs,211,132,4,PASS
+inside,1,C-legacy,cc65 unopt,242,142,4,PASS
+inside,1,C-legacy,retro65 unopt,242,142,4,PASS
+left,1,asm-physical,ca65,125,138,2,PASS
+left,1,asm-bounds,ca65,132,164,2,PASS
+left,1,C-physical,retro65 -Oirs,291,237,4,PASS
+left,1,C-physical,cc65 unopt,342,240,6,PASS
+left,1,C-physical,retro65 unopt,342,240,6,PASS
+left,1,C-bounds,retro65 -Oirs,399,293,4,PASS
+left,1,C-bounds,cc65 unopt,485,292,6,PASS
+left,1,C-bounds,retro65 unopt,485,292,6,PASS
+right,1,asm-physical,ca65,191,138,3,PASS
+right,1,asm-bounds,ca65,219,164,3,PASS
+right,1,C-physical,retro65 -Oirs,357,237,5,PASS
+right,1,C-physical,cc65 unopt,409,240,7,PASS
+right,1,C-physical,retro65 unopt,409,240,7,PASS
+right,1,C-bounds,retro65 -Oirs,486,293,5,PASS
+right,1,C-bounds,cc65 unopt,571,292,7,PASS
+right,1,C-bounds,retro65 unopt,571,292,7,PASS
+bottom,1,asm-physical,ca65,192,138,3,PASS
+bottom,1,asm-bounds,ca65,219,164,3,PASS
+bottom,1,C-physical,retro65 -Oirs,357,237,5,PASS
+bottom,1,C-physical,cc65 unopt,408,240,7,PASS
+bottom,1,C-physical,retro65 unopt,408,240,7,PASS
+bottom,1,C-bounds,retro65 -Oirs,486,293,5,PASS
+bottom,1,C-bounds,cc65 unopt,571,292,7,PASS
+bottom,1,C-bounds,retro65 unopt,571,292,7,PASS
+hidden,1,asm-physical,ca65,43,138,2,PASS
+hidden,1,asm-bounds,ca65,43,164,2,PASS
+hidden,1,C-physical,retro65 -Oirs,209,237,4,PASS
+hidden,1,C-physical,cc65 unopt,260,240,6,PASS
+hidden,1,C-physical,retro65 unopt,260,240,6,PASS
+hidden,1,C-bounds,retro65 -Oirs,310,293,4,PASS
+hidden,1,C-bounds,cc65 unopt,395,292,6,PASS
+hidden,1,C-bounds,retro65 unopt,395,292,6,PASS
+hidden-y,1,asm-physical,ca65,67,138,2,PASS
+hidden-y,1,asm-bounds,ca65,67,164,2,PASS
+hidden-y,1,C-physical,retro65 -Oirs,233,237,4,PASS
+hidden-y,1,C-physical,cc65 unopt,284,240,6,PASS
+hidden-y,1,C-physical,retro65 unopt,284,240,6,PASS
+hidden-y,1,C-bounds,retro65 -Oirs,334,293,4,PASS
+hidden-y,1,C-bounds,cc65 unopt,419,292,6,PASS
+hidden-y,1,C-bounds,retro65 unopt,419,292,6,PASS
+inside,2,asm-physical,ca65,307,138,3,PASS
+inside,2,asm-bounds,ca65,355,164,3,PASS
+inside,2,C-physical,retro65 -Oirs,473,237,5,PASS
+inside,2,C-physical,cc65 unopt,526,240,7,PASS
+inside,2,C-physical,retro65 unopt,526,240,7,PASS
+inside,2,C-bounds,retro65 -Oirs,622,293,5,PASS
+inside,2,C-bounds,cc65 unopt,707,292,7,PASS
+inside,2,C-bounds,retro65 unopt,707,292,7,PASS
+inside,2,C-legacy,retro65 -Oirs,285,132,4,PASS
+inside,2,C-legacy,cc65 unopt,316,142,4,PASS
+inside,2,C-legacy,retro65 unopt,316,142,4,PASS
+left,2,asm-physical,ca65,236,138,3,PASS
+left,2,asm-bounds,ca65,263,164,3,PASS
+left,2,C-physical,retro65 -Oirs,402,237,5,PASS
+left,2,C-physical,cc65 unopt,454,240,7,PASS
+left,2,C-physical,retro65 unopt,454,240,7,PASS
+left,2,C-bounds,retro65 -Oirs,530,293,5,PASS
+left,2,C-bounds,cc65 unopt,616,292,7,PASS
+left,2,C-bounds,retro65 unopt,616,292,7,PASS
+right,2,asm-physical,ca65,232,138,3,PASS
+right,2,asm-bounds,ca65,259,164,3,PASS
+right,2,C-physical,retro65 -Oirs,398,237,5,PASS
+right,2,C-physical,cc65 unopt,450,240,7,PASS
+right,2,C-physical,retro65 unopt,450,240,7,PASS
+right,2,C-bounds,retro65 -Oirs,526,293,5,PASS
+right,2,C-bounds,cc65 unopt,612,292,7,PASS
+right,2,C-bounds,retro65 unopt,612,292,7,PASS
+bottom,2,asm-physical,ca65,269,138,3,PASS
+bottom,2,asm-bounds,ca65,315,164,3,PASS
+bottom,2,C-physical,retro65 -Oirs,433,237,5,PASS
+bottom,2,C-physical,cc65 unopt,484,240,7,PASS
+bottom,2,C-physical,retro65 unopt,484,240,7,PASS
+bottom,2,C-bounds,retro65 -Oirs,582,293,5,PASS
+bottom,2,C-bounds,cc65 unopt,667,292,7,PASS
+bottom,2,C-bounds,retro65 unopt,667,292,7,PASS
+hidden,2,asm-physical,ca65,43,138,2,PASS
+hidden,2,asm-bounds,ca65,43,164,2,PASS
+hidden,2,C-physical,retro65 -Oirs,209,237,4,PASS
+hidden,2,C-physical,cc65 unopt,260,240,6,PASS
+hidden,2,C-physical,retro65 unopt,260,240,6,PASS
+hidden,2,C-bounds,retro65 -Oirs,310,293,4,PASS
+hidden,2,C-bounds,cc65 unopt,395,292,6,PASS
+hidden,2,C-bounds,retro65 unopt,395,292,6,PASS
+hidden-y,2,asm-physical,ca65,67,138,2,PASS
+hidden-y,2,asm-bounds,ca65,67,164,2,PASS
+hidden-y,2,C-physical,retro65 -Oirs,233,237,4,PASS
+hidden-y,2,C-physical,cc65 unopt,284,240,6,PASS
+hidden-y,2,C-physical,retro65 unopt,284,240,6,PASS
+hidden-y,2,C-bounds,retro65 -Oirs,334,293,4,PASS
+hidden-y,2,C-bounds,cc65 unopt,419,292,6,PASS
+hidden-y,2,C-bounds,retro65 unopt,419,292,6,PASS
+inside,4,asm-physical,ca65,529,138,3,PASS
+inside,4,asm-bounds,ca65,617,164,3,PASS
+inside,4,C-physical,retro65 -Oirs,695,237,5,PASS
+inside,4,C-physical,cc65 unopt,750,240,7,PASS
+inside,4,C-physical,retro65 unopt,750,240,7,PASS
+inside,4,C-bounds,retro65 -Oirs,884,293,5,PASS
+inside,4,C-bounds,cc65 unopt,969,292,7,PASS
+inside,4,C-bounds,retro65 unopt,969,292,7,PASS
+inside,4,C-legacy,retro65 -Oirs,433,132,4,PASS
+inside,4,C-legacy,cc65 unopt,464,142,4,PASS
+inside,4,C-legacy,retro65 unopt,464,142,4,PASS
+left,4,asm-physical,ca65,458,138,3,PASS
+left,4,asm-bounds,ca65,525,164,3,PASS
+left,4,C-physical,retro65 -Oirs,624,237,5,PASS
+left,4,C-physical,cc65 unopt,678,240,7,PASS
+left,4,C-physical,retro65 unopt,678,240,7,PASS
+left,4,C-bounds,retro65 -Oirs,792,293,5,PASS
+left,4,C-bounds,cc65 unopt,878,292,7,PASS
+left,4,C-bounds,retro65 unopt,878,292,7,PASS
+right,4,asm-physical,ca65,314,138,3,PASS
+right,4,asm-bounds,ca65,339,164,3,PASS
+right,4,C-physical,retro65 -Oirs,480,237,5,PASS
+right,4,C-physical,cc65 unopt,532,240,7,PASS
+right,4,C-physical,retro65 unopt,532,240,7,PASS
+right,4,C-bounds,retro65 -Oirs,606,293,5,PASS
+right,4,C-bounds,cc65 unopt,694,292,7,PASS
+right,4,C-bounds,retro65 unopt,694,292,7,PASS
+bottom,4,asm-physical,ca65,419,138,3,PASS
+bottom,4,asm-bounds,ca65,495,164,3,PASS
+bottom,4,C-physical,retro65 -Oirs,581,237,5,PASS
+bottom,4,C-physical,cc65 unopt,632,240,7,PASS
+bottom,4,C-physical,retro65 unopt,632,240,7,PASS
+bottom,4,C-bounds,retro65 -Oirs,762,293,5,PASS
+bottom,4,C-bounds,cc65 unopt,847,292,7,PASS
+bottom,4,C-bounds,retro65 unopt,847,292,7,PASS
+hidden,4,asm-physical,ca65,43,138,2,PASS
+hidden,4,asm-bounds,ca65,43,164,2,PASS
+hidden,4,C-physical,retro65 -Oirs,209,237,4,PASS
+hidden,4,C-physical,cc65 unopt,260,240,6,PASS
+hidden,4,C-physical,retro65 unopt,260,240,6,PASS
+hidden,4,C-bounds,retro65 -Oirs,310,293,4,PASS
+hidden,4,C-bounds,cc65 unopt,395,292,6,PASS
+hidden,4,C-bounds,retro65 unopt,395,292,6,PASS
+hidden-y,4,asm-physical,ca65,67,138,2,PASS
+hidden-y,4,asm-bounds,ca65,67,164,2,PASS
+hidden-y,4,C-physical,retro65 -Oirs,233,237,4,PASS
+hidden-y,4,C-physical,cc65 unopt,284,240,6,PASS
+hidden-y,4,C-physical,retro65 unopt,284,240,6,PASS
+hidden-y,4,C-bounds,retro65 -Oirs,334,293,4,PASS
+hidden-y,4,C-bounds,cc65 unopt,419,292,6,PASS
+hidden-y,4,C-bounds,retro65 unopt,419,292,6,PASS
+inside,8,asm-physical,ca65,973,138,3,PASS
+inside,8,asm-bounds,ca65,1141,164,3,PASS
+inside,8,C-physical,retro65 -Oirs,1139,237,5,PASS
+inside,8,C-physical,cc65 unopt,1198,240,7,PASS
+inside,8,C-physical,retro65 unopt,1198,240,7,PASS
+inside,8,C-bounds,retro65 -Oirs,1408,293,5,PASS
+inside,8,C-bounds,cc65 unopt,1493,292,7,PASS
+inside,8,C-bounds,retro65 unopt,1493,292,7,PASS
+inside,8,C-legacy,retro65 -Oirs,729,132,4,PASS
+inside,8,C-legacy,cc65 unopt,760,142,4,PASS
+inside,8,C-legacy,retro65 unopt,760,142,4,PASS
+left,8,asm-physical,ca65,902,138,3,PASS
+left,8,asm-bounds,ca65,1049,164,3,PASS
+left,8,C-physical,retro65 -Oirs,1068,237,5,PASS
+left,8,C-physical,cc65 unopt,1126,240,7,PASS
+left,8,C-physical,retro65 unopt,1126,240,7,PASS
+left,8,C-bounds,retro65 -Oirs,1316,293,5,PASS
+left,8,C-bounds,cc65 unopt,1402,292,7,PASS
+left,8,C-bounds,retro65 unopt,1402,292,7,PASS
+right,8,asm-physical,ca65,478,138,3,PASS
+right,8,asm-bounds,ca65,499,164,3,PASS
+right,8,C-physical,retro65 -Oirs,644,237,5,PASS
+right,8,C-physical,cc65 unopt,696,240,7,PASS
+right,8,C-physical,retro65 unopt,696,240,7,PASS
+right,8,C-bounds,retro65 -Oirs,766,293,5,PASS
+right,8,C-bounds,cc65 unopt,858,292,7,PASS
+right,8,C-bounds,retro65 unopt,858,292,7,PASS
+bottom,8,asm-physical,ca65,711,138,3,PASS
+bottom,8,asm-bounds,ca65,831,164,3,PASS
+bottom,8,C-physical,retro65 -Oirs,869,237,5,PASS
+bottom,8,C-physical,cc65 unopt,920,240,7,PASS
+bottom,8,C-physical,retro65 unopt,920,240,7,PASS
+bottom,8,C-bounds,retro65 -Oirs,1098,293,5,PASS
+bottom,8,C-bounds,cc65 unopt,1183,292,7,PASS
+bottom,8,C-bounds,retro65 unopt,1183,292,7,PASS
+hidden,8,asm-physical,ca65,43,138,2,PASS
+hidden,8,asm-bounds,ca65,43,164,2,PASS
+hidden,8,C-physical,retro65 -Oirs,209,237,4,PASS
+hidden,8,C-physical,cc65 unopt,260,240,6,PASS
+hidden,8,C-physical,retro65 unopt,260,240,6,PASS
+hidden,8,C-bounds,retro65 -Oirs,310,293,4,PASS
+hidden,8,C-bounds,cc65 unopt,395,292,6,PASS
+hidden,8,C-bounds,retro65 unopt,395,292,6,PASS
+hidden-y,8,asm-physical,ca65,67,138,2,PASS
+hidden-y,8,asm-bounds,ca65,67,164,2,PASS
+hidden-y,8,C-physical,retro65 -Oirs,233,237,4,PASS
+hidden-y,8,C-physical,cc65 unopt,284,240,6,PASS
+hidden-y,8,C-physical,retro65 unopt,284,240,6,PASS
+hidden-y,8,C-bounds,retro65 -Oirs,334,293,4,PASS
+hidden-y,8,C-bounds,cc65 unopt,419,292,6,PASS
+hidden-y,8,C-bounds,retro65 unopt,419,292,6,PASS
+inside,16,asm-physical,ca65,1861,138,3,PASS
+inside,16,asm-bounds,ca65,2189,164,3,PASS
+inside,16,C-physical,retro65 -Oirs,2027,237,5,PASS
+inside,16,C-physical,cc65 unopt,2094,240,7,PASS
+inside,16,C-physical,retro65 unopt,2094,240,7,PASS
+inside,16,C-bounds,retro65 -Oirs,2456,293,5,PASS
+inside,16,C-bounds,cc65 unopt,2541,292,7,PASS
+inside,16,C-bounds,retro65 unopt,2541,292,7,PASS
+inside,16,C-legacy,retro65 -Oirs,1321,132,4,PASS
+inside,16,C-legacy,cc65 unopt,1352,142,4,PASS
+inside,16,C-legacy,retro65 unopt,1352,142,4,PASS
+left,16,asm-physical,ca65,1790,138,3,PASS
+left,16,asm-bounds,ca65,2097,164,3,PASS
+left,16,C-physical,retro65 -Oirs,1956,237,5,PASS
+left,16,C-physical,cc65 unopt,2022,240,7,PASS
+left,16,C-physical,retro65 unopt,2022,240,7,PASS
+left,16,C-bounds,retro65 -Oirs,2364,293,5,PASS
+left,16,C-bounds,cc65 unopt,2450,292,7,PASS
+left,16,C-bounds,retro65 unopt,2450,292,7,PASS
+right,16,asm-physical,ca65,806,138,3,PASS
+right,16,asm-bounds,ca65,819,164,3,PASS
+right,16,C-physical,retro65 -Oirs,972,237,5,PASS
+right,16,C-physical,cc65 unopt,1024,240,7,PASS
+right,16,C-physical,retro65 unopt,1024,240,7,PASS
+right,16,C-bounds,retro65 -Oirs,1086,293,5,PASS
+right,16,C-bounds,cc65 unopt,1186,292,7,PASS
+right,16,C-bounds,retro65 unopt,1186,292,7,PASS
+bottom,16,asm-physical,ca65,1295,138,3,PASS
+bottom,16,asm-bounds,ca65,1503,164,3,PASS
+bottom,16,C-physical,retro65 -Oirs,1445,237,5,PASS
+bottom,16,C-physical,cc65 unopt,1496,240,7,PASS
+bottom,16,C-physical,retro65 unopt,1496,240,7,PASS
+bottom,16,C-bounds,retro65 -Oirs,1770,293,5,PASS
+bottom,16,C-bounds,cc65 unopt,1855,292,7,PASS
+bottom,16,C-bounds,retro65 unopt,1855,292,7,PASS
+hidden,16,asm-physical,ca65,43,138,2,PASS
+hidden,16,asm-bounds,ca65,43,164,2,PASS
+hidden,16,C-physical,retro65 -Oirs,209,237,4,PASS
+hidden,16,C-physical,cc65 unopt,260,240,6,PASS
+hidden,16,C-physical,retro65 unopt,260,240,6,PASS
+hidden,16,C-bounds,retro65 -Oirs,310,293,4,PASS
+hidden,16,C-bounds,cc65 unopt,395,292,6,PASS
+hidden,16,C-bounds,retro65 unopt,395,292,6,PASS
+hidden-y,16,asm-physical,ca65,67,138,2,PASS
+hidden-y,16,asm-bounds,ca65,67,164,2,PASS
+hidden-y,16,C-physical,retro65 -Oirs,233,237,4,PASS
+hidden-y,16,C-physical,cc65 unopt,284,240,6,PASS
+hidden-y,16,C-physical,retro65 unopt,284,240,6,PASS
+hidden-y,16,C-bounds,retro65 -Oirs,334,293,4,PASS
+hidden-y,16,C-bounds,cc65 unopt,419,292,6,PASS
+hidden-y,16,C-bounds,retro65 unopt,419,292,6,PASS
+corner,2,asm-physical,ca65,236,138,3,PASS
+corner,2,asm-bounds,ca65,263,164,3,PASS
+corner,2,C-physical,retro65 -Oirs,402,237,5,PASS
+corner,2,C-physical,cc65 unopt,454,240,7,PASS
+corner,2,C-physical,retro65 unopt,454,240,7,PASS
+corner,2,C-bounds,retro65 -Oirs,530,293,5,PASS
+corner,2,C-bounds,cc65 unopt,616,292,7,PASS
+corner,2,C-bounds,retro65 unopt,616,292,7,PASS
+page-wrap,71,asm-physical,ca65,3015,138,3,PASS
+page-wrap,71,asm-bounds,ca65,2983,164,3,PASS
+page-wrap,71,C-physical,retro65 -Oirs,3197,235,5,PASS
+page-wrap,71,C-physical,cc65 unopt,3252,240,7,PASS
+page-wrap,71,C-physical,retro65 unopt,3252,240,7,PASS
+page-wrap,71,C-bounds,retro65 -Oirs,3270,291,5,PASS
+page-wrap,71,C-bounds,cc65 unopt,3427,292,7,PASS
+page-wrap,71,C-bounds,retro65 unopt,3427,292,7,PASS
+capacity,66,asm-physical,ca65,7116,138,3,PASS
+capacity,66,asm-bounds,ca65,8424,164,3,PASS
+capacity,66,C-physical,retro65 -Oirs,7357,237,5,PASS
+capacity,66,C-physical,cc65 unopt,7474,240,7,PASS
+capacity,66,C-physical,retro65 unopt,7474,240,7,PASS
+capacity,66,C-bounds,retro65 -Oirs,8782,293,5,PASS
+capacity,66,C-bounds,cc65 unopt,8866,292,7,PASS
+capacity,66,C-bounds,retro65 unopt,8866,292,7,PASS
+already-full,4,asm-physical,ca65,17,138,2,PASS
+already-full,4,asm-bounds,ca65,17,164,2,PASS
+already-full,4,C-physical,retro65 -Oirs,127,237,4,PASS
+already-full,4,C-physical,cc65 unopt,178,240,5,PASS
+already-full,4,C-physical,retro65 unopt,178,240,5,PASS
+already-full,4,C-bounds,retro65 -Oirs,147,293,4,PASS
+already-full,4,C-bounds,cc65 unopt,232,292,5,PASS
+already-full,4,C-bounds,retro65 unopt,232,292,5,PASS

@@ -18,6 +18,8 @@
     },
     "include",
     "README.md",
+    "docs/oam-clipping.md",
+    "docs/oam-clipping-cycles.csv",
     "tools/finalize.py"
   ],
   "profiles": {

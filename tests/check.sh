@@ -10,6 +10,10 @@ ca65 -t nes -o "$out/devices.o" "$out/devices.s"
 cc65 -Oirs -t nes -I include -o "$out/save-reset.s" tests/save_reset.c
 ca65 -t nes -o "$out/save-reset.o" "$out/save-reset.s"
 ld65 --remove-dead -C cfg/nes-nrom.cfg -Ln "$out/devices.lbl" -o "$out/devices.nes" "$out/devices.o" lib/nes-nrom.lib "$1"
+cc65 -Oirs -t nes -I include -o "$out/oam-clipped.s" tests/oam_clipped.c
+ca65 -t nes -o "$out/oam-clipped.o" "$out/oam-clipped.s"
+ca65 -t nes -I asminc -o "$out/oam-clip-source.o" tests/oam_clip_source.s
+ld65 --remove-dead -C cfg/nes-nrom.cfg -Ln "$out/oam-clipped.lbl" -m "$out/oam-clipped.map" -o "$out/oam-clipped.nes" "$out/oam-clipped.o" "$out/oam-clip-source.o" lib/nes-nrom.lib "$1"
 ca65 -t nes -I asminc -o "$out/clock-source.o" tests/clock_source.s
 cc65 -Oirs -t nes -I include -o "$out/clock.s" tests/clock.c
 ca65 -t nes -o "$out/clock.o" "$out/clock.s"
@@ -51,6 +55,10 @@ for cfg in cfg/nes-*.cfg; do
     ca65 -t nes -o "$name.o" "$name.s"
     ld65 --remove-dead $ldflags -C "$cfg" -Ln "$name.lbl" -o "$name.linked" "$name.o" $extra "$archive" "$1"
     python3 tools/finalize.py "$name.linked" "$name.nes"
+    if grep -Eq '\.(oam_clip_|oam_meta_clip|_oam_meta_spr_clipped)' "$name.lbl"; then
+        echo "Unused clipped metasprite state linked into $profile" >&2
+        exit 1
+    fi
     if grep -q '\._clock_' "$name.lbl"; then
         echo "Unused clock linked into $profile" >&2
         exit 1
