@@ -143,6 +143,120 @@ headers cover smaller CHR windows. Mapper 30 reserves CHR bank 3 in four-screen 
   Physical device polling, timeout recovery and persistence need hardware
   validation before relying on these helpers for valuable saves.
 
+### Automatic assembly far calls
+
+Include `nes/bank.inc` and call a routine by its linked label:
+
+```asm
+.import EnemyTick
+farjsr EnemyTick       ; linker supplies the PRG bank
+farjsr 2, EnemyTick    ; explicit form retains its existing behavior
+farjmp EnemyTick       ; tail call, with the usual far-call return contract
+```
+
+Both forms preserve the original A, X and Y arguments and the callee's
+return values. The one-argument form uses retro65's `.BANK(label)` and its
+linked CPU address. It works across object files and for forward labels.
+Use the supplied mapper linker layouts (including the MMC1 512 KiB
+finalizer). Bank numbers use each mapper's native window units.
+On MMC3 and MMC5, automatic code calls target the $8000 PRG window or
+fixed $C000–$FFFF, and the independent $A000 data window is rejected.
+On MMC2, $A000–$FFFF is fixed. AxROM has a switched 32 KiB window.
+NROM and CNROM have fixed PRG. AxROM always uses the replicated call
+trampoline, including calls to CODE in bank 0. Invalid addresses, bank
+numbers, unsupported mappers and mismatched fixed-bank metadata cause
+link errors.
+
+For a fixed destination the linker selects the direct JSR or JMP operand,
+so the currently mapped bank stays visible. A fixed callee must preserve
+any mapping it changes, as with an ordinary near call. Explicit
+`farjsr bank, label` still selects the requested bank even for a fixed label.
+The automatic form uses the existing 17-byte setup and can retain the
+far-call backend even when linking a fixed destination. Use a 3-byte
+`jsr` or `jmp` when you already know a routine is fixed. The fixed
+selection requires no additional runtime branch. Wrapped C calls and
+`bank_call` retain their existing API and semantics.
+
+`farjmp` relies on the existing return frame. Its pending return address
+must be in code that remains mapped in the destination bank, or in an
+enclosing far-call trampoline that restores the original caller's bank.
+An ordinary switched routine that calls another bank and then returns
+should use `farjsr target` followed by `rts`.
+
+`make check-far-auto NES_LIB=../retro65/lib/nes.lib` builds and runs actual
+mapper ROMs using Studio's shipped NES WASM. Set `STUDIO_NES_WASM` to the
+directory containing its `nes.js` and `nes.wasm` if needed. The tests cover
+cross-object calls, nested calls and jumps, A/X/Y, restoration of the
+caller and independent data banks, NMI hooks with their scratch state,
+C wrapped calls, explicit `bank_call`, invalid destinations and omitted
+support. All 18 supplied layouts run in the emulator, including
+the MMC1 duplicated fixed region (bank 20), MMC3 bank 60, MMC5 banks 60
+and 124, and the AxROM replicated interrupt and call stubs. The AxROM C
+fixture uses leaf functions that avoid bank-0 software stack helpers
+while other banks are mapped. Additional ROMs force IRQs and real NMIs
+at five points in MMC1-512 half switching (including during a serial
+write) and four points in Mapper 30 one-screen PRG switching. They test
+IRQ, ready and lag frames during both entry and return (30 MMC1 and 24
+Mapper 30 interleavings), nested far calls from hooks, A/X/Y return
+values and physical PRG/CIRAM/CHR-RAM reads. MMC1
+synchronizes pending half writes before interrupt consumers. Mapper 30
+keeps the independently updated CHR and screen fields through a shared
+conflict-safe latch write. The legacy composite shadow tracks the
+selected bank, CHR and page.
+
+The measured call sites are 17 bytes each (same switched bytes for both
+forms), with 28 cycles of JSR setup or 25 of JMP setup. Both use the
+existing three zero-page scratch bytes. These full-call measurements
+include a target that returns A, X and Y, or a fixed target that returns
+the current PRG bank. Stack depth is additional hardware stack usage.
+The return path reuses the existing `ptr4` scratch pair after the target
+has returned, saving nine backend bytes and 23 cycles per switched
+call. AxROM's eight copies save 72 bytes. C interrupt hooks preserve this
+scratch pair as part of their existing scratch save. Assembly interrupt
+slots that use cc65 scratch must save and restore it.
+
+The MMC1 pending-half guard uses one optional ZP byte. Mapper 30's
+independent fields use two. Compared with the prior fully linked
+switched size probes (including initialized DATA), MMC1 grows from
+1196 to 1215 ROM bytes and 22 to 23 ZP bytes, while Mapper 30 grows
+from 689 to 698 ROM bytes and 17 to 19 ZP bytes. Mapper 30's full-call
+cost is 265 cycles versus 264 before the fix. MMC1 same-half calls take
+351 versus 384 cycles, and crossing from bank 0 to 20 and back takes
+703 versus 694 cycles, with stack depth 11 in both cross-half cases.
+
+| Mapper | Switched auto / explicit cycles | Auto fixed cycles | Switched / fixed stack |
+|---|---:|---:|---:|
+| M30 | 265 / 265 | 44 | 10 / 2 |
+| MMC3 (256/512 KiB) | 253 / 253 | 42 | 10 / 2 |
+| MMC5 (256/512/1024 KiB) | 215 / 215 | 42 | 10 / 2 |
+| NROM (16/32 KiB), CNROM | 40 / 45 (fixed PRG) | 41 | 2 / 2 |
+| UxROM (all profiles) | 219 / 219 | 42 | 10 / 2 |
+| MMC1 (256/512 KiB, same half) | 351 / 351 | 42 | 10 / 2 |
+| MMC1-512 (cross half) | 703 / 703 | — | 11 / — |
+| MMC2, MMC4 | 211 / 211 | 42 | 10 / 2 |
+| A53 | 315 / 315 | 44 | 11 / 2 |
+| AxROM | 225 / 225 | 229 (bank 0) | 10 / 10 |
+
+Linked size probes measure occupied ROM segment bytes including the
+37 initialized DATA bytes (before the MMC1-512 finalizer duplicates
+its fixed region), excluding headers and padding, plus ZP and BSS.
+The unused include produces the same segments as omitting the include.
+Automatic and explicit switched probes also have identical linked sizes.
+
+| Mapper | Omitted ROM/ZP/BSS | Explicit = Auto ROM/ZP/BSS | Auto fixed | Plain fixed |
+|---|---:|---:|---:|---:|
+| M30 | 289/14/0 | 698/19/0 | 701/19/0 | 302/14/0 |
+| MMC3 | 346/15/8 | 510/19/8 | 511/19/8 | 357/16/8 |
+| MMC5 | 362/14/1 | 503/18/1 | 504/18/1 | 373/15/1 |
+| NROM | 282/13/0 | 309/16/0 | 310/16/0 | 293/13/0 |
+| CNROM | 290/13/1 | 317/16/1 | 318/16/1 | 301/13/1 |
+| UxROM | 289/14/0 | 421/17/0 | 422/17/0 | 300/14/0 |
+| UxROM (no conflict) | 289/14/0 | 405/17/0 | 406/17/0 | 300/14/0 |
+| MMC1 | 1057/19/0 | 1215/23/0 | 1216/23/0 | 1068/19/0 |
+| MMC2, MMC4 | 309/13/1 | 422/17/1 | 423/17/1 | 320/14/1 |
+| A53 | 340/14/1 | 608/18/3 | 611/18/3 | 353/15/1 |
+| AxROM (bank 0 for fixed probes) | 2099/17/4 | 2123/17/4 | 2119/17/4 | 2105/17/4 |
+
 ## Frame and memory ownership
 
 Startup clears CPU RAM, initializes mapper and runtime state, enables NMI

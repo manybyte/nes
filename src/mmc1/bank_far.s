@@ -15,19 +15,12 @@ _bank_far:
     tax
     pla
     jsr bank__farjmp
-    pha
-    txa
-    pha
-    tsx
-    lda $0103,x
+    sta ptr4
+    stx ptr4+1
+    pla
     jsr _bank_prg
-    tsx
-    lda $0102,x
-    sta $0103,x
-    pla
-    tax
-    pla
-    pla
+    ldx ptr4+1
+    lda ptr4
     rts
 
 bank__farjmp:

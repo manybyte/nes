@@ -1,5 +1,7 @@
 .include "m30.inc"
 .import NES_MIRRORING
+.importzp m30__chr
+.import m30__apply_current
 .forceimport bank__restore
 .export _bank_chr
 
@@ -16,20 +18,7 @@ ok:
     asl a
     asl a
     asl a
-    pha
-    lda bank__reg           ; one read: an NMI that moves the split cannot mix into the field
-    and #<~CHR_FIELD
-    tsx
-    ora $0101,x             ; CHR from A, PRG and screen kept
-    tax
-    pla
-    txa
-    sta bank__reg
-:
-    tax
-    sta bank__conflict,x
-    lda bank__reg
-    cpx bank__reg           ; an NMI between the two stores moved the split: write the shadow again
-    bne :-
+    sta m30__chr
+    jmp m30__apply_current
 done:
     rts

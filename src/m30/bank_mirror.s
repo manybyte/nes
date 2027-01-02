@@ -1,5 +1,7 @@
 .include "m30.inc"
 .import NES_MIRRORING
+.importzp m30__screen
+.import m30__apply_current
 .forceimport bank__restore
 .export _bank_mirror
 
@@ -19,20 +21,7 @@ _bank_mirror:
     asl a
     asl a
     asl a
-    pha
-    lda bank__reg             ; one read: a hook that moves the screen cannot mix into the field
-    and #<~SCREEN_FIELD
-    tsx
-    ora $0101,x               ; screen from the mode, PRG and CHR kept
-    tax
-    pla
-    txa
-    sta bank__reg
-:
-    tax
-    sta bank__conflict,x
-    lda bank__reg
-    cpx bank__reg             ; an NMI between the two stores moved the split: write the shadow again
-    bne :-
+    sta m30__screen
+    jmp m30__apply_current
 done:
     rts

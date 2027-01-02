@@ -1,5 +1,5 @@
 .include "m30.inc"
-.import bank__misuse
+.import bank__misuse, m30__apply
 .forceimport bank__restore
 .export _bank_prg
 
@@ -14,14 +14,4 @@ _bank_prg:
     jmp bank__misuse
 ok:
     pla
-    eor bank__reg
-    and #PRG_FIELD
-    eor bank__reg             ; PRG from A, CHR and screen kept
-    sta bank__reg
-:
-    tax
-    sta bank__conflict,x
-    lda bank__reg
-    cpx bank__reg             ; an NMI between the two stores moved the split: write the shadow again
-    bne :-
-    rts
+    jmp m30__apply

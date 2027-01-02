@@ -1,6 +1,8 @@
 .include "m30.inc"
 .import NES_MIRRORING
 .forceimport bank__restore  ; NMI_MAP writes into the byte NMI_SAVE pushes
+.importzp m30__chr
+.import m30__apply_current
 .export _m30_chr_split
 
 .segment "BSS"
@@ -8,23 +10,21 @@ m30__split:
     .res 1
 
 .segment "NMI_MAP"
-    ; merge the split into the shadow and into the byte NMI_SAVE pushed, so a
-    ; register write later in the frame (the C hook, NMI_AUDIO, a far call)
-    ; keeps the split bank and NMI_RESTORE leaves it in place
+    ; Publish the split field and the saved CHR bits so later writes
+    ; compose the new bank and NMI_RESTORE leaves it in place.
     lda m30__split
     asl a
     asl a
     asl a
     asl a
     asl a
-    eor bank__reg
-    and #CHR_FIELD
-    eor bank__reg
-    sta bank__reg
+    sta m30__chr
     tsx
+    lda $0101,x
+    and #PRG_FIELD
+    ora m30__chr
     sta $0101,x
-    tax
-    sta bank__conflict,x
+    jsr m30__apply_current
 
 .segment "CODE"
 _m30_chr_split:

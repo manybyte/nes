@@ -4,9 +4,22 @@
 
 HALF = $10
 
-.segment "NMI_SAVE"
+.segment "ZEROPAGE"
+mmc1__half_pending:
+    .res 1
+
+.macro save_bank
+    .local kept
     lda bank__reg
     pha
+    lda mmc1__half_pending
+    beq kept
+    jsr mmc1__sync_half
+kept:
+.endmacro
+
+.segment "NMI_SAVE"
+    save_bank
 
 .segment "NMI_RESTORE"
     pla
@@ -16,8 +29,7 @@ HALF = $10
 nmi_kept:
 
 .segment "IRQ_SAVE"
-    lda bank__reg
-    pha
+    save_bank
 
 .segment "IRQ_RESTORE"
     pla
@@ -27,16 +39,27 @@ nmi_kept:
 irq_kept:
 
 .segment "CODE"
+mmc1__sync_half:
+    inc mmc1__half_pending
+    jmp sync_pending
+
 bank__restore:
     pha
     eor bank__reg
     and #<((NES_PRG_BANKS > 16) * HALF)
-    tax
+    bne cross_half
     pla
     sta bank__reg
-    txa
-    beq same_half
+    jmp mmc1__put_prg
+cross_half:
+    ; Publish only while marked pending. An interrupt can synchronize
+    ; the desired mapping without clearing the enclosing transaction.
+    inc mmc1__half_pending
+    pla
+    sta bank__reg
+sync_pending:
     jsr mmc1__put_chr0
     jsr mmc1__put_chr1
-same_half:
-    jmp mmc1__put_prg
+    jsr mmc1__put_prg
+    dec mmc1__half_pending
+    rts
