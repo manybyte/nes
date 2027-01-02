@@ -3,6 +3,7 @@ NES_LIBRARY = 1
 .include "nes/nmi.inc"
 .importzp ppu__ctrl_shadow, ppu__mask_shadow, ppu__scroll_x, ppu__scroll_y
 .exportzp nmi__ready, nmi__frames, nmi__tmp, nmi__sp
+.exportzp _nmi_frame_count := nmi__frames
 .export nmi__entry, nmi__lag, nmi__core_4
 
 .segment "ZEROPAGE"

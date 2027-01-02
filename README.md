@@ -328,7 +328,10 @@ nominal second, 60 frames on NTSC or 50 on PAL and Dendy. A fixed
 through `sys_region()`. These are frame counts, so real seconds can drift.
 
 `clock_poll` returns **all** whole ticks due and retains the fractional
-tick. It samples the same byte as `nmi_frames()`, including lag NMIs.
+tick. It samples `nmi_frame_count`, the read-only volatile zero-page byte
+that increments every NMI, including lag frames. Read it directly in C
+or use `lda _nmi_frame_count` in ca65 (3 cycles). The existing
+`nmi_frames()` accessor returns the same value.
 While running, poll or pause at least every 255 NMIs. A wrap is safe,
 but 256 elapsed NMIs look like zero. With NMI disabled the clock stops.
 

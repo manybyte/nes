@@ -21,6 +21,7 @@ static uint8 run(void)
     CHECK(2, clock_fps() == (region == SYS_NTSC ? 60 : 50));
     nmi_wait();
     test_frames = start = 250;
+    CHECK(15, nmi_frame_count == start && nmi_frames() == start);
     clock_start(&longest, 255);
     clock_start(&every, 0);     /* zero selects one frame */
     clock_start(&beat, 20);
@@ -45,8 +46,8 @@ static uint8 run(void)
     clock_reset(&beat);
     test_frames += 19;
     CHECK(11, !clock_poll(&beat));
-    frame = nmi_frames();
-    while (nmi_frames() == frame) {}   /* one lag NMI without nmi_wait */
+    frame = nmi_frame_count;
+    while (nmi_frame_count == frame) {}   /* one lag NMI without nmi_wait */
     CHECK(12, clock_poll(&beat) == 1);
 
     test_frames = start - 1;
