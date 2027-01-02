@@ -28,4 +28,6 @@ For repeated timed actions, use [game clocks](clock.md).
 
 Include `nes/irq.h` or `nes/irq.inc`. Register C callbacks with `nmi_set_hook` and `irq_set_hook`, or the assembly segments `NMI_LIB`, `NMI_GAME`, `NMI_MAP`, `NMI_AUDIO`, `IRQ_LIB` and `IRQ_GAME`. Assembly hooks must fall through to the next stage and preserve any cc65 scratch storage they use. Keep hooks short and interrupt-safe. Use `irq_on()` and `irq_off()` to enable and disable maskable interrupts. Use [raster scheduling](raster.md) for scanline IRQs.
 
+For one-shot custom hardware operations during a ready frame, see [NMI jobs](nmi-jobs.md).
+
 [API index](api.md)

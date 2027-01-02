@@ -95,3 +95,7 @@ ARES_FC ?= ../ares/build_wasm_cube_regions/wasm/ares-fc.mjs
 .PHONY: check-hblank
 check-hblank: all
 	sh tests/check_hblank.sh "$(CA65)" "$(CC65)" "$(LD65)" "$(NES_LIB)" "$(ARES_FC)"
+
+.PHONY: check-nmi-jobs
+check-nmi-jobs: all
+	python3 tests/check_nmi_jobs.py "$(CA65)" "$(CC65)" "$(LD65)" "$(NES_LIB)" "$(STUDIO_NES_WASM)"

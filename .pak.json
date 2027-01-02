@@ -28,6 +28,7 @@
     "docs/graphics.md",
     "docs/hblank.md",
     "docs/input.md",
+    "docs/nmi-jobs.md",
     "docs/oam-clipping.md",
     "docs/random.md",
     "docs/raster.md",

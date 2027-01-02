@@ -13,6 +13,8 @@ Each guide explains the relevant C header, how to use the API during a game fram
 
 ## Graphics
 
+- [NMI jobs](nmi-jobs.md) — optional bounded hardware work after ready-frame reservations.
+
 - [PPU, VRAM and palettes](graphics.md) — display setup, direct transfers and buffered updates.
 - [Drawing sprites](sprites.md) — OAM, sprite lists and metasprites.
 - [Clipped metasprites](oam-clipping.md) — partially visible actors and masked viewports.
