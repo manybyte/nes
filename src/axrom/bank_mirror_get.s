@@ -1,3 +1,4 @@
+NES_LIBRARY = 1
 .include "nes/bank.inc"
 .importzp bank__reg
 .export _bank_mirror_get

@@ -1,3 +1,4 @@
+NES_LIBRARY = 1
 .include "nes/bank.inc"
 .import bank__conflict
 .export bank__init, bank__saved, bank__scratch, bank__restore

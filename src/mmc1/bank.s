@@ -1,3 +1,4 @@
+NES_LIBRARY = 1
 .include "nes/bank.inc"
 .import NES_CHR_BANKS, NES_PRG_BANKS
 .exportzp mmc1__ctrl, mmc1__chr0, mmc1__chr1, mmc1__wram, mmc1__seq

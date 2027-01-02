@@ -1,3 +1,4 @@
+NES_LIBRARY = 1
 .include "nes/chr.inc"
 .importzp mmc1__ctrl, mmc1__chr0, mmc1__chr1
 .export _chr_get_8k

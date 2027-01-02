@@ -1,3 +1,4 @@
+NES_LIBRARY = 1
 .include "nes/bank.inc"
 .import _bank_mirror
 .export _axrom_screen

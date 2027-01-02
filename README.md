@@ -477,15 +477,18 @@ address, increment and destination limit yourself.
   reset the PPU latch. A hit needs overlapping opaque background and sprite
   zero pixels with both layers visible. Use `split_scroll` for the original
   unbounded wait.
-* `nes/raster.h` and `nes/raster.inc` use the linked backend. Only MMC3
-  supplies scanline IRQs. Other boards return false. With rendering on,
-  background at $0000 and 8×8 sprites at $1000, install an `irq_set_hook`
-  callback, schedule `raster_at(line)` and call `irq_on()`. The NMI rearms
-  the first split every frame. From the IRQ use `raster_next(lines)` for
-  a relative delay or zero to stop this frame. Values above 239 fail.
-  `raster_off()` cancels future splits. MMC3 acknowledges before IRQ_GAME.
-  Keep other IRQ sources disabled or service them separately. Use IRQ_GAME
-  assembly for cycle-sensitive writes because C hooks save registers first.
+* `nes/raster.h` and `nes/raster.inc` use the linked backend. MMC3 and MMC5
+  supply scanline IRQs. Other boards return false. Install an IRQ callback,
+  schedule `raster_at(line)` and call `irq_on()`. The NMI rearms the first
+  split every frame. From the IRQ use `raster_next(lines)` for a relative
+  delay or zero to stop this frame. Values above 239 fail; MMC5 also
+  rejects line zero. `raster_off()` cancels future splits. MMC3 requires
+  background at $0000 and 8x8 sprites at $1000. Both mappers acknowledge
+  before IRQ_GAME. Keep other IRQ sources disabled or service them
+  separately. These general-purpose IRQ hooks are not HBlank-bounded.
+* For tightly timed effects, use the optional [HBlank programs](docs/hblank.md)
+  (`nes/hblank.h` and `nes/hblank.inc`). The same compiled effect sequence
+  uses IRQs on MMC3/MMC5 and bounded sprite-zero polling on other mappers.
 * `pad_poll_bounded(port, max_reads)` requires two successive equal samples
   on port 0 or 1. On failure ignore previous edge flags, which remain intact.
   The bound limits retries and cannot guarantee an interference-free sample.

@@ -1,6 +1,7 @@
 #ifndef NES_RASTER_H
 #define NES_RASTER_H
 #include <nes/sys.h>
+#include <nes/hblank.h>
 
 /* False on boards without scanline IRQ or for values above 239.
    Set irq_set_hook and enable IRQs and rendering. MMC5 cannot target line zero.

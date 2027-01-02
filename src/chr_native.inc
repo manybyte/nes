@@ -1,3 +1,6 @@
+.ifndef NES_LIBRARY
+NES_LIBRARY = 1
+.endif
 .include "nes/chr.inc"
 
 ; C fastcall has the 16-bit bank in A/X and the slot on the C stack.

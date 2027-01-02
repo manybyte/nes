@@ -90,3 +90,8 @@ check-runtime: check
 check-zapper: build/obj/pad_devices.o
 	cl65 -t sim6502 -Oirs -I include --obj-path build -o build/zapper tests/zapper.c $<
 	sim65 build/zapper
+
+ARES_FC ?= ../ares/build_wasm_cube_regions/wasm/ares-fc.mjs
+.PHONY: check-hblank
+check-hblank: all
+	sh tests/check_hblank.sh "$(CA65)" "$(CC65)" "$(LD65)" "$(NES_LIB)" "$(ARES_FC)"
