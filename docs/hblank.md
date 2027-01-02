@@ -1,11 +1,10 @@
-# HBlank effect programs
+# Timed HBlank effects
 
-The optional `nes/hblank.h` API accepts an assembly-authored, read-only
-program descriptor. It selects the board backend at link time. No new NMI,
-IRQ or RAM contribution is linked by a game that does not reference it.
-Programs can contain multiple independent effects, with immutable scanline
-positions and compile-time checked operation costs. A position names the
-HBlank **following the specified visible scanline**.
+Use a raster program to change the presentation partway down the screen. For example, you can give a HUD its own scroll position, change the background pattern table or tint part of the display.
+
+Build the effect list in assembly with `nes/hblank.inc`, then select it from C or assembly. MMC3 and MMC5 use mapper IRQs, while other supported boards synchronize on sprite zero. The same program format works on either backend.
+
+## Write an effect program
 
 ```asm
 .include "nes/hblank.inc"
@@ -17,6 +16,12 @@ raster_begin _level_effects, 32, RASTER_MARKER_X, NES_REGION
 raster_end
 ```
 
+Each effect takes place in the HBlank following the specified visible scanline. Author events in ascending order within lines 1–239, with at least three scanlines between successive events. A final mask can turn rendering off.
+
+Compile the program with the game's selected region and mapper. The macros validate the event sequence, allowed operations and static bank selections.
+
+## Install and run it
+
 ```c
 #include <nes/hblank.h>
 #include <nes/nmi.h>
@@ -25,7 +30,7 @@ raster_end
 
 extern const raster_program level_effects;
 
-/* Before enabling rendering; choose the appropriate regional program. */
+/* During display setup, with rendering off. */
 if (raster_set(&level_effects)) {
     uint16 marker = raster_marker();
     if (marker != 0xffff) {
@@ -34,86 +39,40 @@ if (raster_set(&level_effects)) {
         OAM_BUF[0].tile = marker_tile;
         OAM_BUF[0].attr = 0;
     }
-    irq_on();                   /* for hardware-backed programs */
+    irq_on();
 }
-/* In the normal loop, after preparing the frame and waiting for NMI: */
+
+/* In the frame loop, after publishing the prepared frame. */
 nmi_wait();
 raster_run();
 ```
 
-`raster_set` selects a generated descriptor, checks its region, and cancels
-any previous raster program. Configure it with rendering off. It returns
-false for null, mismatched region, active DMC playback or unsupported mapper-specific state.
-`raster_marker` returns physical X in the low byte and scanline in the high
-byte, or `$FFFF` when no marker is needed. `raster_stop` disarms the program.
-For software, call `raster_run` before the marker every frame. It blocks
-through the last effect and returns false without effects if synchronization
-is missed. On hardware, `raster_run` reports the armed state and returns
-immediately; the NMI arms the first event every frame, including lag.
+`raster_set` replaces any previous program and returns false for an invalid descriptor, wrong region, active DMC playback or unsupported mapper state. Keep sprite zero reserved when `raster_marker()` returns a position. Its low byte is physical X and its high byte is the marker scanline. The marker must overlap an opaque background pixel with both rendering layers enabled.
 
-## Effects
+On software-backed boards, `raster_run()` waits for the marker and runs through the last effect. Call it early enough to catch the marker every frame. A missed synchronization returns false without applying effects. Native IRQ programs run independently and rearm each NMI, including lag frames; `raster_run()` reports whether they are armed.
 
-| Macro | Operation |
+Call `raster_stop()` when leaving the scene.
+
+## Available effects
+
+| Assembly macro | Use |
 | --- | --- |
-| `raster_mask line, mask` | Write PPUMASK; a rendering-off mask must be the last effect. |
-| `raster_ctrl line, ctrl` | Write PPUCTRL, including pattern-table selection. NMI must stay enabled. MMC3 requires BG $0000, 8x8 sprites $1000 throughout. |
-| `raster_scroll line, x, y` | Full scroll split in 512×480 logical PPU coordinates. |
-| `raster_scroll_data line, data` | Same split with live caller-owned four-byte `raster_scroll_values` (prepare with `raster_scroll_prepare`). |
-| `raster_chr_m30 line, bank` | One complete bus-conflict-safe Mapper 30 CHR selection, preserving PRG and mirroring. Four-screen bank 3 is reserved. |
-| `raster_chr_mmc3 line, reg, bank` | Native MMC3 CHR register 0–5, with even banks for 2 KiB registers 0 and 1. Preserves the interrupted register selector. |
-| `raster_chr_mmc5_bg line, slot, bank` | Native MMC5 background 1 KiB slot 0–3, including upper bank bits. Select CHR mode 3 and 8x16 sprites before `raster_set`, and keep that mode for the program. |
+| `raster_mask line, mask` | Change PPUMASK, including grayscale and emphasis. Place a rendering-off mask last. |
+| `raster_ctrl line, ctrl` | Change PPUCTRL, keeping NMI enabled. |
+| `raster_scroll line, x, y` | Select a scroll position in the logical 512×480 PPU space. |
+| `raster_scroll_data line, data` | Use a live `raster_scroll_values` record. Fill it with `raster_scroll_prepare`. |
+| `raster_chr_m30 line, bank` | Select a Mapper 30 CHR page while preserving PRG and mirroring. |
+| `raster_chr_mmc3 line, reg, bank` | Select MMC3 native register 0–5. Registers 0 and 1 require even banks. |
+| `raster_chr_mmc5_bg line, slot, bank` | Select an MMC5 background 1 KiB slot 0–3. |
 
-Scroll preloads the first two address/scroll latch writes during the previous
-visible part of that scanline; the final scroll and address writes are the
-HBlank-critical pair. All other effects have a single critical write. CHR
-selection validates bank bounds and updates the applicable mapper shadow.
-Mapper-specific operations link only on the appropriate mapper. Other CHR
-arrangements use the PPU pattern-table selector or existing CHR APIs outside
-HBlank. `raster_scroll_prepare` validates the physical coordinate range before
-writing the four-byte record. Update live records before their event is armed
-and keep them stable through the frame; a native IRQ copies the next record
-when it arms it.
+Update live scroll records before their event is armed and keep them stable through the frame. The NES runtime restores its ordinary PPUCTRL, PPUMASK and scroll shadows at NMI. CHR mapper selections persist until the graphics owner restores them.
 
-An event must follow the anchor and the previous event, lie in lines 1–239,
-and be at least three scanlines from the previous event. Compilation rejects
-bad intervals, impossible first-event timing, forbidden masks, invalid static
-coordinates/banks and conflicting MMC3/MMC5 PPU control. A sequence spends
-CPU cycles during the visible scan, but only its critical register writes
-use the HBlank window. The ordinary NMI PPU shadows restore the initial
-scroll, PPUCTRL and PPUMASK; mapper CHR banks persist until the game restores
-its initial mapping (e.g. in VBlank). Do not write PPU registers concurrently
-with the program. Arbitrary callbacks are not permitted in timed effects.
+## Sharing the display
 
-## Board timing
+Keep DMC playback idle while a program is active and avoid competing PPU or mapper writes. Native programs own the mapper IRQ until stopped. Disable APU frame IRQ and other IRQ sources during use. MMC3 requires background patterns at $0000 and 8×8 sprites at $1000. MMC5 background CHR effects require 1 KiB CHR mode and 8×16 sprites. Mapper 30 four-screen mode reserves CHR page 3.
 
-- MMC3 schedules each IRQ one scanline ahead of the critical write, reloading
-  the next target before the ensuing counter edge. The dedicated IRQ prefix
-  precedes generic bank-save and callback slots, then returns through the
-  ordinary register restore. MMC5 uses its line-start IRQ and a region-specific
-  calibrated delay. Both native backends let mainline execution continue
-  between effects, and own the mapper IRQ while armed. Do not enable other
-  IRQ sources, including APU frame IRQ, or mix the generic raster IRQ scheduler with an active program.
-- On NROM, CNROM, UNROM, MMC1, MMC2, MMC4, AxROM, Mapper 30 and A53 the bounded
-  sprite-zero poll anchors the program and generates constant-cycle delays.
-  It masks ordinary IRQs during the program, preserves the caller's IRQ flag,
-  and times out even if sprite zero never hits. It costs mainline time from
-  synchronization through the last effect; shortly spaced effects are more
-  practical than spanning much of the screen. Sprite zero must overlap an
-  opaque background at the declared X/scanline. Cube profiles that already
-  reserve a raster marker require coordination with their renderer; independent
-  sprite-zero programs cannot both own it. Four-screen Cube does not reserve it.
-- Timing assumes DMC DMA is idle (setup rejects active DMC, as does software run) and other code does not change rendering or
-  mapper registers during the sequence. Native programs should be configured
-  with rendering off; they cannot intercept arbitrary IRQ sources safely.
-  The hardware NTSC/PAL/Dendy timings use different calibrated delays. Ares
-  reports MMC5 scanline IRQs one visible line early relative to its documented
-  hardware counter. `NES_RASTER_MMC5_OFFSET=1` is an explicit emulator test
-  calibration; the native default is zero for the hardware counter. Physical
-  cartridge timing and this offset have not yet been verified on hardware.
+If Cube's scrolling profile needs sprite zero for its own split, both features must coordinate use of that marker. Four-screen Cube has all OAM slots available.
 
-## Verification
+Software raster programs occupy the main thread between the first synchronization and the final effect. Group nearby effects to leave time for game updates. Native MMC5 timing uses the hardware scanline counter; the optional `NES_RASTER_MMC5_OFFSET` setting is provided for emulator calibration. Physical cartridge timing remains to be verified.
 
-`make check-hblank NES_LIB=../retro65/lib/nes.lib ARES_FC=<beam-trace core>`
-compiles all 11 board-family profiles for NTSC, PAL and Dendy plus the seven
-alternate cartridge profiles for NTSC. It checks the critical writes via PPU
-beam positions, and stop, missing-marker timeout and invalid input paths.
+[API index](api.md)
