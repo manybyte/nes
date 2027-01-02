@@ -76,6 +76,12 @@ check-far-auto: all
 	python3 tests/check_far_auto.py "$(CA65)" "$(CC65)" "$(LD65)" "$(NES_LIB)" "$(STUDIO_NES_WASM)"
 	python3 tests/check_bank_interleave.py "$(CA65)" "$(LD65)" "$(NES_LIB)" "$(STUDIO_NES_WASM)"
 
+.PHONY: check-chr
+check-chr: all
+	python3 tests/check_chr.py "$(CA65)" "$(CC65)" "$(LD65)" "$(NES_LIB)" "$(STUDIO_NES_WASM)"
+	python3 tests/check_chr_interrupt.py "$(CA65)" "$(LD65)" "$(NES_LIB)" "$(STUDIO_NES_WASM)"
+	python3 tests/bench_chr.py "$(CA65)" "$(LD65)" "$(NES_LIB)" "$(STUDIO_NES_WASM)"
+
 .PHONY: check-runtime
 check-runtime: check
 	python3 tests/run_fceux.py build/check

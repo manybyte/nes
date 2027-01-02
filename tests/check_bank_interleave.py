@@ -65,8 +65,8 @@ for profile in ('mmc1-512k', 'm30'):
         objects = [instrument(mapper, 'bank_prg.s', [
             ('    jmp m30__apply\n', '    probe 1\n    jmp m30__apply\n'),
         ]), instrument(mapper, 'bank_restore.s', [
-            ('    tax\n    sta bank__reg\n    sta bank__conflict,x\n',
-             '    tax\n    probe 2\n    sta bank__reg\n    probe 3\n    sta bank__conflict,x\n    probe 4\n'),
+            ('    tax\n    sta bank__reg\n    sta bank__conflict,x\n.endmacro',
+             '    tax\n    probe 2\n    sta bank__reg\n    probe 3\n    sta bank__conflict,x\n    probe 4\n.endmacro'),
         ])]
         defines = []
         flags = ['-D', 'NES_MIRRORING=2']

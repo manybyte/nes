@@ -219,7 +219,9 @@ The MMC1 pending-half guard uses one optional ZP byte. Mapper 30's
 independent fields use two. Compared with the prior fully linked
 switched size probes (including initialized DATA), MMC1 grows from
 1196 to 1215 ROM bytes and 22 to 23 ZP bytes, while Mapper 30 grows
-from 689 to 698 ROM bytes and 17 to 19 ZP bytes. Mapper 30's full-call
+from 689 to 698 ROM bytes and 17 to 19 ZP bytes. The later CHR vblank
+specialization adds 15 ROM bytes and no RAM to Mapper 30's linked banking
+backend. Mapper 30's full-call
 cost is 265 cycles versus 264 before the fix. MMC1 same-half calls take
 351 versus 384 cycles, and crossing from bank 0 to 20 and back takes
 703 versus 694 cycles, with stack depth 11 in both cross-half cases.
@@ -245,7 +247,7 @@ Automatic and explicit switched probes also have identical linked sizes.
 
 | Mapper | Omitted ROM/ZP/BSS | Explicit = Auto ROM/ZP/BSS | Auto fixed | Plain fixed |
 |---|---:|---:|---:|---:|
-| M30 | 289/14/0 | 698/19/0 | 701/19/0 | 302/14/0 |
+| M30 | 289/14/0 | 713/19/0 | 716/19/0 | 302/14/0 |
 | MMC3 | 346/15/8 | 510/19/8 | 511/19/8 | 357/16/8 |
 | MMC5 | 362/14/1 | 503/18/1 | 504/18/1 | 373/15/1 |
 | NROM | 282/13/0 | 309/16/0 | 310/16/0 | 293/13/0 |
@@ -256,6 +258,18 @@ Automatic and explicit switched probes also have identical linked sizes.
 | MMC2, MMC4 | 309/13/1 | 422/17/1 | 423/17/1 | 320/14/1 |
 | A53 | 340/14/1 | 608/18/3 | 611/18/3 | 353/15/1 |
 | AxROM (bank 0 for fixed probes) | 2099/17/4 | 2123/17/4 | 2119/17/4 | 2105/17/4 |
+
+## Checked CHR windows
+
+Include `nes/chr.h` or `nes/chr.inc` for mapper-selected CHR window
+operations. Bank units follow the requested size and the slot is its
+index in the pattern table. For example, `chr_map_4k(1, 3)` selects
+4 KiB bank 3 at $1000. Constant assembly `chr_map 8, $0000, 1`
+validates at link time and uses the original whole-bank selector.
+The selected graphics owner must serialize CHR changes. Existing
+`bank_chr` and mapper-native access remain available. See
+[CHR bank management](docs/chr-banking.md) for legal windows, ownership,
+MMC5 mode/role constraints, getter semantics and measured costs.
 
 ## Frame and memory ownership
 
@@ -271,7 +285,10 @@ remaining hardware stack for nested calls, interrupts and hook saves.
 palette, NMI_LIB and NMI_GAME before applying scroll and masks. Lag frames
 skip this work. NMI_MAP and NMI_AUDIO still run before restore. The
 NMI_GAME_C slot is reached but skips the registered C callback on lag frames.
-IRQ_LIB, IRQ_GAME and IRQ_GAME_C run between save and restore. Assembly
+IRQ_LIB, IRQ_GAME and IRQ_GAME_C run between save and restore. Mapper 30
+and A53 frame CHR owners use the optional `IRQ_FRAME_SAVE` and
+`IRQ_FRAME_RESTORE` linker slots immediately before regular IRQ bank
+save and after regular IRQ bank restore, respectively. Assembly
 fragments in these slots and STARTUP_GAME fall through. Preserve interrupted
 scratch state and acknowledge IRQ sources. C hook wrappers save 24 cc65
 scratch bytes on the hardware stack. Use assembly slots for tight timing.
